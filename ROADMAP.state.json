@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-01T17:54:14Z",
+  "reconciled_at_utc": "2026-12-01T23:38:51Z",
   "roadmap_path": "ROADMAP.md",
   "roadmap_content_hash": "sha256:d70d58bff58fe474b3eb775a15111b803dc80531e50b2577564bca7b62fd5c2b",
   "phases": {
@@ -228,10 +228,12 @@
           "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/12",
           "title": "[P02-S01] Implement XsltDriverInterface, ClientSideXslDriver, and Transformer",
           "dependencies": [],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T17:52:40Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T17:58:17Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/12#issuecomment-7320164575"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -241,10 +243,12 @@
           "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/13",
           "title": "[P02-S02] Build loopback XSLT 3.0 sidecar (tools/xslt-sidecar/) with saxonche",
           "dependencies": [],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T17:52:43Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T18:00:27Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/13#issuecomment-7320235108"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -257,10 +261,12 @@
             "P02-S01",
             "P02-S02"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T17:52:58Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T18:01:47Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/14#issuecomment-7320279203"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -273,10 +279,12 @@
             "P02-S01",
             "P02-S03"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T17:53:15Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T23:38:29Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/15#issuecomment-7329595235"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -293,8 +301,10 @@
           ],
           "state": "OPEN",
           "state_reason": null,
-          "updated_at": "2026-12-01T17:53:31Z",
-          "evidence_links": [],
+          "updated_at": "2026-12-01T23:38:32Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/16#issuecomment-7329596618"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         }
