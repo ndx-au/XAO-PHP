@@ -77,7 +77,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
   - End-to-end XSLT 3.0 transformation (using XSLT 3.0 features such as `xsl:mode` / `expand-text` / maps or `xsl:param`) transforms a `DomDoc` through `SaxonHttpDriver` under `phc run` and `phc serve`.
   - **Known-bad control:** Requesting a path-traversal stylesheet (`../../etc/passwd`), passing `?xao:XML=1` with debug disabled, or stopping the sidecar must fail closed with a clean error status (400/403/502) and never leak host files or raw internal XML.
 
-### `P03` — PHC Reference Application (`phc serve` isolate + worker modes) *(Active)*
+### `P03` — PHC Reference Application (`phc serve` isolate + worker modes) *(Completed)*
 - **Dependencies:** `P02`.
 - **Scope:**
   - Build a realistic, self-contained XAO-PHP reference application (e.g., an XML + XSLT 3.0 documentation & catalog app backed by SQLite `PDO` via `DbToXml`, with PHC sessions and CSRF protection).
