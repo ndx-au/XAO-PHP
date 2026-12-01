@@ -1,0 +1,91 @@
+# Roadmap — XAO-PHP (PHC-Native Edition)
+
+Plan **what** to build and **done when**. Record session history in [.progress/](.progress/) ([spec](.progress/README.md)). Machine-readable phase and slice state will be tracked in `ROADMAP.state.json` once `P00` workslices are composed.
+
+**Project:** XAO-PHP — a zero-dependency, XML/XSLT 3.0 application framework in modern PHP 8 (`DOMDocument`, `DOMXPath`, `PDO`, `curl_exec`), built to run natively on the Rust-based [PHC](../PHC/) application server (`phc serve`, isolate and worker modes) as a reference PHP application.
+
+**Direction & audit traceability:** Informed by [docs/overhaul-audit.md](docs/overhaul-audit.md) (`7e6daa7`, verdict: `Pivot / Narrow Scope`). Preserves XAO's core XML Application Object (`AppDoc` → `DomDoc` → `DbToXml`) and server-side XSLT 3.0 presentation layer via a pluggable `Transformer` driver (`SaxonHttpDriver` over loopback `curl_exec()` today; designed to swap cleanly to a native pure-Rust `xee-xslt` extension in `../PHC/` when NDX incorporates it).
+
+**Hard invariants (non-negotiable across all phases):**
+- **PHC-first runtime:** Every framework class, test, and reference app entrypoint must pass `phc check` with zero unavailable symbols and execute cleanly under `phc run` / `phc serve` (both `isolate` and `worker` modes).
+- **Zero Composer runtime dependencies:** Core framework (`src/`) uses only PHP 8 standard library features implemented natively by PHC (`DOMDocument`, `DOMXPath`, `PDO`, `curl_exec`, sessions).
+- **XSLT 3.0 preserved:** Server-side XSL 3.0 transformation remains a first-class capability behind a clean `XsltDriverInterface` (`SaxonHttpDriver` now; `ClientSideXslDriver` fallback; future `PhcNativeXsltDriver` for `xee-xslt` in PHC).
+- **Secure by default:** Strict `realpath()` / slug allowlist containment for XML/XSL files, no unauthenticated `?xao:XML`/`?xao:Text` debug dumps in production mode, and `phc.toml` sandbox compatibility.
+
+**Explicit exclusions:**
+- Backwards compatibility with PHP 4 `domxml`, Sablotron `xslt_*`, or PEAR `DB`.
+- General-purpose full-stack ORM/ecosystem competition with Laravel or Symfony.
+- Linking unsafe C `libxslt` into PHC.
+
+---
+
+## M0 — PHC-Native Core Foundation (`P00`–`P01`)
+
+### `P00` — Repository modernization, `phc.toml` bootstrap & test harness *(Unplanned — ready for `$ndx-compose-workslices P00`)*
+- **Dependencies:** None.
+- **Entry conditions:** `ndx-dev` normalization and [docs/overhaul-audit.md](docs/overhaul-audit.md) complete.
+- **Scope:**
+  - Establish modern PSR-4 directory layout (`src/`, `public/`, `tests/`, `tools/xslt-sidecar/`) with a zero-dependency autoloader (`src/autoload.php`) compatible with PHC `[worker] bootstrap`.
+  - Add `phc.toml` configured for `phc serve` (`isolate` and `worker` modes, explicit `sandbox` defaults, `document_root = "public"`, `front_controller = "index.php"`).
+  - Archive/remove broken PHP 4 hard-kill guards and dead `domxml`/PEAR `DB` stubs (`classes/XAO_XaoRoot.php:17-35`, `classes/XAO_DbToXml_ResultFetcher.php`) and clean up macOS `._*` junk in `docs/api/media/`.
+  - Add a PHC-native test runner script (`scripts/test.sh`) running `phc check src public tests`, `phc run` unit tests, and PHP 8.4 parity checks.
+- **Integrated exit gate:**
+  - `phc check src public tests` exits `0` with zero unavailable functions or classes.
+  - `phc serve phc.toml` boots and serves a health/smoke response from `public/index.php` in both `isolate` and `worker` modes.
+  - **Known-bad control:** Introducing a call to a non-PHC function (e.g., `domxml_new_doc()`) in `src/` must cause `scripts/test.sh` (`phc check`) to fail non-zero.
+
+### `P01` — PHP 8 `DOMDocument`/`DOMXPath` core & `PDO` `DbToXml` *(Planned)*
+- **Dependencies:** `P00`.
+- **Scope:**
+  - Port `XaoRoot`, `DomDoc`, `DomFactory`, and `Exceptions` to strict PHP 8 (`declare(strict_types=1);`, typed properties, `Xao\` namespace) backed by `DOMDocument` and `DOMXPath`.
+  - Replace PEAR `DB` `ResultFetcher` with `PDO` / `PDOStatement` and iterable `array` support in `DbToXml` (tested against SQLite PDO under PHC).
+  - Ensure `DomDoc` XML serialization, node consumption (`ndConsumeDoc`/`ndConsumeFile` equivalents), XPath queries, and structured error nodes work identically on PHC and PHP 8.4.
+- **Integrated exit gate:**
+  - Full unit test suite for `DomDoc`, `DomFactory`, `DbToXml` (with SQLite PDO), and `Exceptions` passes under both `phc run` and `php` (8.4) with identical output.
+  - **Known-bad control:** Passing malformed XML to `DomFactory` or an invalid SQL/PDO query to `DbToXml` must produce a structured XAO error/exception (never an unhandled fatal crash or empty silent success).
+
+---
+
+## M1 — XSLT 3.0 Transformer & Application Framework (`P02`–`P03`)
+
+### `P02` — Pluggable XSLT 3.0 `Transformer` (`SaxonHttpDriver`) & `AppDoc` front controller *(Planned)*
+- **Dependencies:** `P01`.
+- **Scope:**
+  - Define `Xao\Xslt\XsltDriverInterface` (`transform(string $xml, string $stylesheetPath, array $params = []): string`) so drivers are cleanly swappable.
+  - Implement **`SaxonHttpDriver`** calling a local loopback XSLT 3.0 sidecar (`tools/xslt-sidecar/`, e.g., Python `saxonche` HTTP server on `127.0.0.1:8090` with compiled stylesheet caching, XXE/DTD disabled, and stylesheet-root containment) via PHC's native `curl_exec()`.
+  - Implement **`ClientSideXslDriver`** (`<?xml-stylesheet?>` PI) as a zero-infra fallback.
+  - Port `AppDoc` into a stateless, worker-mode-safe front controller with routing, secure path/slug containment, and gated debug mode (disabling `?xao:XML` / `?xao:Text` unless explicitly enabled).
+- **Integrated exit gate:**
+  - End-to-end XSLT 3.0 transformation (using XSLT 3.0 features such as `xsl:mode` / `expand-text` / maps or `xsl:param`) transforms a `DomDoc` through `SaxonHttpDriver` under `phc run` and `phc serve`.
+  - **Known-bad control:** Requesting a path-traversal stylesheet (`../../etc/passwd`), passing `?xao:XML=1` with debug disabled, or stopping the sidecar must fail closed with a clean error status (400/403/502) and never leak host files or raw internal XML.
+
+### `P03` — PHC Reference Application (`phc serve` isolate + worker modes) *(Planned)*
+- **Dependencies:** `P02`.
+- **Scope:**
+  - Build a realistic, self-contained XAO-PHP reference application (e.g., an XML + XSLT 3.0 documentation & catalog app backed by SQLite `PDO` via `DbToXml`, with PHC sessions and CSRF protection).
+  - Verify the app runs cleanly under `phc serve` in **both** `mode = "isolate"` and `mode = "worker"` (`[worker] bootstrap = "src/autoload.php"`), with `sandbox.allow_file_databases = true` and `sandbox.allow_network = true` (loopback sidecar).
+  - Add automated end-to-end HTTP smoke tests (`scripts/smoke-serve.sh`) exercising HTML (XSL 3.0 transformed), XML, error pages, DB-backed routes, and `/_phc/health`.
+- **Integrated exit gate:**
+  - `scripts/smoke-serve.sh` passes against live `phc serve` in both `isolate` and `worker` modes with zero PHP warnings, zero leaked state across worker requests, and valid XSLT 3.0 HTML output.
+  - **Known-bad control:** Mutating a static/global request property in a test route or sending an invalid route/slug must be caught by the worker-isolation / security smoke check and fail the gate.
+
+---
+
+## M2 — PHC Co-Evolution & Quality Gates (`P04`)
+
+### `P04` — PHC compatibility report, `xee-xslt` extension proposal & CI *(Planned)*
+- **Dependencies:** `P03`.
+- **Scope:**
+  - Document every PHC compatibility finding, edge case, or bug surfaced while building and running XAO-PHP (`docs/phc-compatibility.md`).
+  - Write an architecture & extension design note (`docs/decisions/0001-phc-xee-xslt-extension.md`) specifying how NDX can incorporate pure-Rust **`xee-xslt`** into `../PHC/crates/phc-ext/` (`#![forbid(unsafe_code)]`) and wire `PhcNativeXsltDriver` into XAO-PHP as a drop-in replacement for `SaxonHttpDriver`.
+  - Replace legacy 2003 phpDocumentor HTML (`docs/api/`) with concise Markdown documentation and wire GitHub Actions CI (`.github/workflows/ci.yml`) to run syntax/lint/unit checks.
+- **Integrated exit gate:**
+  - CI passes on `ubuntu-latest`, all documentation links resolve, and `docs/decisions/0001-phc-xee-xslt-extension.md` maps concrete `XsltDriverInterface` requirements to PHC's `phc-ext` conventions.
+  - **Known-bad control:** Breaking a PHP 8.4 parity test or introducing a lint/syntax error must fail CI.
+- **External qualification:** Cross-repo review against `../PHC/` maintainers before starting any `xee-xslt` implementation in `PHC`.
+
+---
+
+## Working convention
+
+At phase entry, run `$ndx-compose-workslices Pxx` to create issue-backed `Pxx-Snn` workslices, map them into this file, and refresh `ROADMAP.state.json`. Record every meaningful session in [.progress/](.progress/).
