@@ -7,8 +7,8 @@ workers = 2
 queue = 16
 
 [sandbox]
-allowed_roots = ["public", "src"]
-allow_network = false
+allowed_roots = ["public", "src", "tools/xslt-sidecar/fixtures"]
+allow_network = true
 allow_file_databases = false
 
 [worker]
