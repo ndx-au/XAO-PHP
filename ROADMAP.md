@@ -21,7 +21,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ## M0 — PHC-Native Core Foundation (`P00`–`P01`)
 
-### `P00` — Repository modernization, `phc.toml` bootstrap & test harness *(Unplanned — ready for `$ndx-compose-workslices P00`)*
+### `P00` — Repository modernization, `phc.toml` bootstrap & test harness *(Active)*
 - **Dependencies:** None.
 - **Entry conditions:** `ndx-dev` normalization and [docs/overhaul-audit.md](docs/overhaul-audit.md) complete.
 - **Scope:**
@@ -29,6 +29,12 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
   - Add `phc.toml` configured for `phc serve` (`isolate` and `worker` modes, explicit `sandbox` defaults, `document_root = "public"`, `front_controller = "index.php"`).
   - Archive/remove broken PHP 4 hard-kill guards and dead `domxml`/PEAR `DB` stubs (`classes/XAO_XaoRoot.php:17-35`, `classes/XAO_DbToXml_ResultFetcher.php`) and clean up macOS `._*` junk in `docs/api/media/`.
   - Add a PHC-native test runner script (`scripts/test.sh`) running `phc check src public tests`, `phc run` unit tests, and PHP 8.4 parity checks.
+- **Workslices:**
+  - `P00-S01` — [Purge PHP 4 dead code and macOS AppleDouble junk](https://github.com/ndx-au/XAO-PHP/issues/1) *(deps: none)*
+  - `P00-S02` — [Establish PSR-4 layout and zero-dependency PHC autoloader](https://github.com/ndx-au/XAO-PHP/issues/2) *(deps: none)*
+  - `P00-S03` — [Configure phc.toml and verify phc serve in isolate and worker modes](https://github.com/ndx-au/XAO-PHP/issues/3) *(deps: `P00-S02`)*
+  - `P00-S04` — [Add PHC-native test runner (`scripts/test.sh`) with `phc check` and PHP 8.4 parity](https://github.com/ndx-au/XAO-PHP/issues/5) *(deps: `P00-S01`, `P00-S02`, `P00-S03`)*
+  - `P00-S05` — [Independent `P00` phase-exit review and integrated gate verification](https://github.com/ndx-au/XAO-PHP/issues/6) *(deps: `P00-S01`, `P00-S02`, `P00-S03`, `P00-S04` — owns integrated exit gate & known-bad control)*
 - **Integrated exit gate:**
   - `phc check src public tests` exits `0` with zero unavailable functions or classes.
   - `phc serve phc.toml` boots and serves a health/smoke response from `public/index.php` in both `isolate` and `worker` modes.

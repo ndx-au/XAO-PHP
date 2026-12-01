@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "repository": "ndx-au/XAO-PHP",
+  "reconciled_at_utc": "2026-12-01T17:24:05Z",
+  "roadmap_path": "ROADMAP.md",
+  "roadmap_content_hash": "sha256:6b45e41f7d36ddd51b8dab52a3e3a427ee2934a8dfced194b5b9e42339aa2233",
+  "phases": {
+    "P00": {
+      "status": "in_progress",
+      "dependencies": [],
+      "required_slices": [
+        "P00-S01",
+        "P00-S02",
+        "P00-S03",
+        "P00-S04",
+        "P00-S05"
+      ],
+      "slices": [
+        {
+          "id": "P00-S01",
+          "issue_number": 1,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/1",
+          "title": "[P00-S01] Purge PHP 4 dead code and macOS AppleDouble junk",
+          "dependencies": [],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:22:42Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P00-S02",
+          "issue_number": 2,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/2",
+          "title": "[P00-S02] Establish PSR-4 layout and zero-dependency PHC autoloader",
+          "dependencies": [],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:22:46Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P00-S03",
+          "issue_number": 3,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/3",
+          "title": "[P00-S03] Configure phc.toml and verify phc serve in isolate and worker modes",
+          "dependencies": [
+            "P00-S02"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:22:58Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P00-S04",
+          "issue_number": 5,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/5",
+          "title": "[P00-S04] Add PHC-native test runner (scripts/test.sh) with phc check and PHP 8.4 parity",
+          "dependencies": [
+            "P00-S01",
+            "P00-S02",
+            "P00-S03"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:23:09Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P00-S05",
+          "issue_number": 6,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/6",
+          "title": "[P00-S05] Independent P00 phase-exit review and integrated gate verification",
+          "dependencies": [
+            "P00-S01",
+            "P00-S02",
+            "P00-S03",
+            "P00-S04"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:23:25Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        }
+      ],
+      "flags": []
+    },
+    "P01": {
+      "status": "unplanned",
+      "dependencies": [
+        "P00"
+      ],
+      "required_slices": [],
+      "slices": [],
+      "flags": []
+    },
+    "P02": {
+      "status": "unplanned",
+      "dependencies": [
+        "P01"
+      ],
+      "required_slices": [],
+      "slices": [],
+      "flags": []
+    },
+    "P03": {
+      "status": "unplanned",
+      "dependencies": [
+        "P02"
+      ],
+      "required_slices": [],
+      "slices": [],
+      "flags": []
+    },
+    "P04": {
+      "status": "unplanned",
+      "dependencies": [
+        "P03"
+      ],
+      "required_slices": [],
+      "slices": [],
+      "flags": []
+    }
+  }
+}
