@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-01T17:38:21Z",
+  "reconciled_at_utc": "2026-12-01T17:48:10Z",
   "roadmap_path": "ROADMAP.md",
   "roadmap_content_hash": "sha256:f89138b289c2e5a4f947db6f96f40d140c8187b664d0ceaffabbd39110bc26de",
   "phases": {
@@ -125,10 +125,12 @@
           "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/7",
           "title": "[P01-S01] Port XaoRoot and Xao\\Exceptions hierarchy to strict PHP 8",
           "dependencies": [],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T17:37:11Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T17:40:54Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/7#issuecomment-7319682508"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -140,10 +142,12 @@
           "dependencies": [
             "P01-S01"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T17:37:22Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T17:45:47Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/8#issuecomment-7319809716"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -155,10 +159,12 @@
           "dependencies": [
             "P01-S02"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T17:37:43Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T17:46:48Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/9#issuecomment-7319836497"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -170,10 +176,12 @@
           "dependencies": [
             "P01-S02"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T17:37:46Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T17:47:57Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/10#issuecomment-7319865945"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -190,8 +198,10 @@
           ],
           "state": "OPEN",
           "state_reason": null,
-          "updated_at": "2026-12-01T17:38:00Z",
-          "evidence_links": [],
+          "updated_at": "2026-12-01T17:47:59Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/11#issuecomment-7319867562"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         }
