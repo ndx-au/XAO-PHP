@@ -7,9 +7,9 @@ workers = 2
 queue = 16
 
 [sandbox]
-allowed_roots = ["public", "src", "tools/xslt-sidecar/fixtures"]
+allowed_roots = ["public", "src", "stylesheets", "data", "tools/xslt-sidecar/fixtures"]
 allow_network = true
-allow_file_databases = false
+allow_file_databases = true
 
 [worker]
 bootstrap = "src/autoload.php"
