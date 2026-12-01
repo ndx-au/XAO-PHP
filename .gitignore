@@ -27,3 +27,8 @@ extras/documentation
 .DS_Store
 CVS
 .svn
+
+# Python / XSLT sidecar
+.venv/
+__pycache__/
+*.py[cod]

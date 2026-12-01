@@ -1,0 +1,8 @@
+[project]
+name = "xao-xslt-sidecar"
+version = "0.1.0"
+description = "Hardened loopback XSLT 3.0 transformation sidecar for XAO-PHP backed by saxonche"
+requires-python = ">=3.10"
+dependencies = [
+    "saxonche>=12.5",
+]
