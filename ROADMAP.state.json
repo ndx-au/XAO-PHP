@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-01T17:35:20Z",
+  "reconciled_at_utc": "2026-12-01T17:38:21Z",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_content_hash": "sha256:6b45e41f7d36ddd51b8dab52a3e3a427ee2934a8dfced194b5b9e42339aa2233",
+  "roadmap_content_hash": "sha256:f89138b289c2e5a4f947db6f96f40d140c8187b664d0ceaffabbd39110bc26de",
   "phases": {
     "P00": {
       "status": "completed",
@@ -107,12 +107,95 @@
       "flags": []
     },
     "P01": {
-      "status": "unplanned",
+      "status": "in_progress",
       "dependencies": [
         "P00"
       ],
-      "required_slices": [],
-      "slices": [],
+      "required_slices": [
+        "P01-S01",
+        "P01-S02",
+        "P01-S03",
+        "P01-S04",
+        "P01-S05"
+      ],
+      "slices": [
+        {
+          "id": "P01-S01",
+          "issue_number": 7,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/7",
+          "title": "[P01-S01] Port XaoRoot and Xao\\Exceptions hierarchy to strict PHP 8",
+          "dependencies": [],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:37:11Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P01-S02",
+          "issue_number": 8,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/8",
+          "title": "[P01-S02] Implement strict PHP 8 DomDoc backed by DOMDocument and DOMXPath",
+          "dependencies": [
+            "P01-S01"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:37:22Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P01-S03",
+          "issue_number": 9,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/9",
+          "title": "[P01-S03] Implement DomFactory with safe XML parsing and structured error handling",
+          "dependencies": [
+            "P01-S02"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:37:43Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P01-S04",
+          "issue_number": 10,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/10",
+          "title": "[P01-S04] Implement PDO and iterable DbToXml serializer with SQLite parity tests",
+          "dependencies": [
+            "P01-S02"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:37:46Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P01-S05",
+          "issue_number": 11,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/11",
+          "title": "[P01-S05] Independent P01 phase-exit review and integrated gate verification",
+          "dependencies": [
+            "P01-S01",
+            "P01-S02",
+            "P01-S03",
+            "P01-S04"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:38:00Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        }
+      ],
       "flags": []
     },
     "P02": {

@@ -21,7 +21,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ## M0 — PHC-Native Core Foundation (`P00`–`P01`)
 
-### `P00` — Repository modernization, `phc.toml` bootstrap & test harness *(Active)*
+### `P00` — Repository modernization, `phc.toml` bootstrap & test harness *(Completed)*
 - **Dependencies:** None.
 - **Entry conditions:** `ndx-dev` normalization and [docs/overhaul-audit.md](docs/overhaul-audit.md) complete.
 - **Scope:**
@@ -40,12 +40,18 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
   - `phc serve phc.toml` boots and serves a health/smoke response from `public/index.php` in both `isolate` and `worker` modes.
   - **Known-bad control:** Introducing a call to a non-PHC function (e.g., `domxml_new_doc()`) in `src/` must cause `scripts/test.sh` (`phc check`) to fail non-zero.
 
-### `P01` — PHP 8 `DOMDocument`/`DOMXPath` core & `PDO` `DbToXml` *(Planned)*
+### `P01` — PHP 8 `DOMDocument`/`DOMXPath` core & `PDO` `DbToXml` *(Active)*
 - **Dependencies:** `P00`.
 - **Scope:**
   - Port `XaoRoot`, `DomDoc`, `DomFactory`, and `Exceptions` to strict PHP 8 (`declare(strict_types=1);`, typed properties, `Xao\` namespace) backed by `DOMDocument` and `DOMXPath`.
   - Replace PEAR `DB` `ResultFetcher` with `PDO` / `PDOStatement` and iterable `array` support in `DbToXml` (tested against SQLite PDO under PHC).
   - Ensure `DomDoc` XML serialization, node consumption (`ndConsumeDoc`/`ndConsumeFile` equivalents), XPath queries, and structured error nodes work identically on PHC and PHP 8.4.
+- **Workslices:**
+  - `P01-S01` — [Port XaoRoot and Xao\Exceptions hierarchy to strict PHP 8](https://github.com/ndx-au/XAO-PHP/issues/7) *(deps: none)*
+  - `P01-S02` — [Implement strict PHP 8 DomDoc backed by DOMDocument and DOMXPath](https://github.com/ndx-au/XAO-PHP/issues/8) *(deps: `P01-S01`)*
+  - `P01-S03` — [Implement DomFactory with safe XML parsing and structured error handling](https://github.com/ndx-au/XAO-PHP/issues/9) *(deps: `P01-S02`)*
+  - `P01-S04` — [Implement PDO and iterable DbToXml serializer with SQLite parity tests](https://github.com/ndx-au/XAO-PHP/issues/10) *(deps: `P01-S02`)*
+  - `P01-S05` — [Independent P01 phase-exit review and integrated gate verification](https://github.com/ndx-au/XAO-PHP/issues/11) *(deps: `P01-S01`, `P01-S02`, `P01-S03`, `P01-S04` — owns integrated exit gate & known-bad control)*
 - **Integrated exit gate:**
   - Full unit test suite for `DomDoc`, `DomFactory`, `DbToXml` (with SQLite PDO), and `Exceptions` passes under both `phc run` and `php` (8.4) with identical output.
   - **Known-bad control:** Passing malformed XML to `DomFactory` or an invalid SQL/PDO query to `DbToXml` must produce a structured XAO error/exception (never an unhandled fatal crash or empty silent success).
