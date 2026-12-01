@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-01T23:45:00Z",
+  "reconciled_at_utc": "2026-12-01T23:54:12Z",
   "roadmap_path": "ROADMAP.md",
   "roadmap_content_hash": "sha256:8aa80c1e3b4188926cc50331ba7684a55649ff28375929c9b0315c6c67feaea8",
   "phases": {
@@ -331,10 +331,12 @@
           "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/17",
           "title": "[P03-S01] Build SQLite catalog data layer, sessions, and CSRF protection for the reference app",
           "dependencies": [],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T23:43:37Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T23:48:08Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/17#issuecomment-7329788612"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -346,10 +348,12 @@
           "dependencies": [
             "P03-S01"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T23:43:50Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T23:50:09Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/18#issuecomment-7329828950"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -361,10 +365,12 @@
           "dependencies": [
             "P03-S02"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T23:44:03Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T23:51:47Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/19#issuecomment-7329860805"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -377,10 +383,12 @@
             "P03-S02",
             "P03-S03"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T23:44:14Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T23:53:39Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/20#issuecomment-7329896839"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -397,8 +405,10 @@
           ],
           "state": "OPEN",
           "state_reason": null,
-          "updated_at": "2026-12-01T23:44:26Z",
-          "evidence_links": [],
+          "updated_at": "2026-12-01T23:53:41Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/21#issuecomment-7329898109"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         }
