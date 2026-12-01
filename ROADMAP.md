@@ -60,7 +60,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ## M1 — XSLT 3.0 Transformer & Application Framework (`P02`–`P03`)
 
-### `P02` — Pluggable XSLT 3.0 `Transformer` (`SaxonHttpDriver`) & `AppDoc` front controller *(Active)*
+### `P02` — Pluggable XSLT 3.0 `Transformer` (`SaxonHttpDriver`) & `AppDoc` front controller *(Completed)*
 - **Dependencies:** `P01`.
 - **Scope:**
   - Define `Xao\Xslt\XsltDriverInterface` (`transform(string $xml, string $stylesheetPath, array $params = []): string`) so drivers are cleanly swappable.
@@ -77,12 +77,18 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
   - End-to-end XSLT 3.0 transformation (using XSLT 3.0 features such as `xsl:mode` / `expand-text` / maps or `xsl:param`) transforms a `DomDoc` through `SaxonHttpDriver` under `phc run` and `phc serve`.
   - **Known-bad control:** Requesting a path-traversal stylesheet (`../../etc/passwd`), passing `?xao:XML=1` with debug disabled, or stopping the sidecar must fail closed with a clean error status (400/403/502) and never leak host files or raw internal XML.
 
-### `P03` — PHC Reference Application (`phc serve` isolate + worker modes) *(Planned)*
+### `P03` — PHC Reference Application (`phc serve` isolate + worker modes) *(Active)*
 - **Dependencies:** `P02`.
 - **Scope:**
   - Build a realistic, self-contained XAO-PHP reference application (e.g., an XML + XSLT 3.0 documentation & catalog app backed by SQLite `PDO` via `DbToXml`, with PHC sessions and CSRF protection).
   - Verify the app runs cleanly under `phc serve` in **both** `mode = "isolate"` and `mode = "worker"` (`[worker] bootstrap = "src/autoload.php"`), with `sandbox.allow_file_databases = true` and `sandbox.allow_network = true` (loopback sidecar).
   - Add automated end-to-end HTTP smoke tests (`scripts/smoke-serve.sh`) exercising HTML (XSL 3.0 transformed), XML, error pages, DB-backed routes, and `/_phc/health`.
+- **Workslices:**
+  - `P03-S01` — [Build SQLite catalog data layer, sessions, and CSRF protection for the reference app](https://github.com/ndx-au/XAO-PHP/issues/17) *(deps: none)*
+  - `P03-S02` — [Implement XML/XSLT 3.0 reference app routes, stylesheets, and worker-safe front controller](https://github.com/ndx-au/XAO-PHP/issues/18) *(deps: `P03-S01`)*
+  - `P03-S03` — [Configure phc.toml for isolate and worker modes with SQLite and loopback sandbox permissions](https://github.com/ndx-au/XAO-PHP/issues/19) *(deps: `P03-S02`)*
+  - `P03-S04` — [Add end-to-end HTTP smoke test suite (`scripts/smoke-serve.sh`) with worker-isolation and security controls](https://github.com/ndx-au/XAO-PHP/issues/20) *(deps: `P03-S02`, `P03-S03`)*
+  - `P03-S05` — [Independent `P03` phase-exit review and integrated gate verification](https://github.com/ndx-au/XAO-PHP/issues/21) *(deps: `P03-S01`, `P03-S02`, `P03-S03`, `P03-S04` — owns integrated exit gate & known-bad control)*
 - **Integrated exit gate:**
   - `scripts/smoke-serve.sh` passes against live `phc serve` in both `isolate` and `worker` modes with zero PHP warnings, zero leaked state across worker requests, and valid XSLT 3.0 HTML output.
   - **Known-bad control:** Mutating a static/global request property in a test route or sending an invalid route/slug must be caught by the worker-isolation / security smoke check and fail the gate.

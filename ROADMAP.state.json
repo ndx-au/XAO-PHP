@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-01T23:41:56Z",
+  "reconciled_at_utc": "2026-12-01T23:45:00Z",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_content_hash": "sha256:d70d58bff58fe474b3eb775a15111b803dc80531e50b2577564bca7b62fd5c2b",
+  "roadmap_content_hash": "sha256:8aa80c1e3b4188926cc50331ba7684a55649ff28375929c9b0315c6c67feaea8",
   "phases": {
     "P00": {
       "status": "completed",
@@ -313,12 +313,96 @@
       "flags": []
     },
     "P03": {
-      "status": "unplanned",
+      "status": "in_progress",
       "dependencies": [
         "P02"
       ],
-      "required_slices": [],
-      "slices": [],
+      "required_slices": [
+        "P03-S01",
+        "P03-S02",
+        "P03-S03",
+        "P03-S04",
+        "P03-S05"
+      ],
+      "slices": [
+        {
+          "id": "P03-S01",
+          "issue_number": 17,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/17",
+          "title": "[P03-S01] Build SQLite catalog data layer, sessions, and CSRF protection for the reference app",
+          "dependencies": [],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:43:37Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P03-S02",
+          "issue_number": 18,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/18",
+          "title": "[P03-S02] Implement XML/XSLT 3.0 reference app routes, stylesheets, and worker-safe front controller",
+          "dependencies": [
+            "P03-S01"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:43:50Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P03-S03",
+          "issue_number": 19,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/19",
+          "title": "[P03-S03] Configure phc.toml for isolate and worker modes with SQLite and loopback sandbox permissions",
+          "dependencies": [
+            "P03-S02"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:44:03Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P03-S04",
+          "issue_number": 20,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/20",
+          "title": "[P03-S04] Add end-to-end HTTP smoke test suite (scripts/smoke-serve.sh) with worker-isolation and security controls",
+          "dependencies": [
+            "P03-S02",
+            "P03-S03"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:44:14Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P03-S05",
+          "issue_number": 21,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/21",
+          "title": "[P03-S05] Independent P03 phase-exit review and integrated gate verification",
+          "dependencies": [
+            "P03-S01",
+            "P03-S02",
+            "P03-S03",
+            "P03-S04"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:44:26Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        }
+      ],
       "flags": []
     },
     "P04": {
