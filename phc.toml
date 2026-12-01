@@ -1,0 +1,18 @@
+[server]
+listen = "127.0.0.1:8080"
+document_root = "public"
+front_controller = "index.php"
+mode = "isolate"
+workers = 2
+queue = 16
+
+[sandbox]
+allowed_roots = ["public", "src"]
+allow_network = false
+allow_file_databases = false
+
+[worker]
+bootstrap = "src/autoload.php"
+
+[ini]
+display_errors = "0"
