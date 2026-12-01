@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-01T17:50:45Z",
+  "reconciled_at_utc": "2026-12-01T17:54:14Z",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_content_hash": "sha256:f89138b289c2e5a4f947db6f96f40d140c8187b664d0ceaffabbd39110bc26de",
+  "roadmap_content_hash": "sha256:d70d58bff58fe474b3eb775a15111b803dc80531e50b2577564bca7b62fd5c2b",
   "phases": {
     "P00": {
       "status": "completed",
@@ -210,12 +210,95 @@
       "flags": []
     },
     "P02": {
-      "status": "unplanned",
+      "status": "in_progress",
       "dependencies": [
         "P01"
       ],
-      "required_slices": [],
-      "slices": [],
+      "required_slices": [
+        "P02-S01",
+        "P02-S02",
+        "P02-S03",
+        "P02-S04",
+        "P02-S05"
+      ],
+      "slices": [
+        {
+          "id": "P02-S01",
+          "issue_number": 12,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/12",
+          "title": "[P02-S01] Implement XsltDriverInterface, ClientSideXslDriver, and Transformer",
+          "dependencies": [],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:52:40Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P02-S02",
+          "issue_number": 13,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/13",
+          "title": "[P02-S02] Build loopback XSLT 3.0 sidecar (tools/xslt-sidecar/) with saxonche",
+          "dependencies": [],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:52:43Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P02-S03",
+          "issue_number": 14,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/14",
+          "title": "[P02-S03] Implement SaxonHttpDriver over PHC curl_exec() with XSLT 3.0 parity tests",
+          "dependencies": [
+            "P02-S01",
+            "P02-S02"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:52:58Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P02-S04",
+          "issue_number": 15,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/15",
+          "title": "[P02-S04] Implement stateless, worker-mode-safe AppDoc front controller",
+          "dependencies": [
+            "P02-S01",
+            "P02-S03"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:53:15Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P02-S05",
+          "issue_number": 16,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/16",
+          "title": "[P02-S05] Independent P02 phase-exit review and integrated gate verification",
+          "dependencies": [
+            "P02-S01",
+            "P02-S02",
+            "P02-S03",
+            "P02-S04"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T17:53:31Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        }
+      ],
       "flags": []
     },
     "P03": {

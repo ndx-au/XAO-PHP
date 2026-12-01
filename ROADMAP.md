@@ -40,7 +40,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
   - `phc serve phc.toml` boots and serves a health/smoke response from `public/index.php` in both `isolate` and `worker` modes.
   - **Known-bad control:** Introducing a call to a non-PHC function (e.g., `domxml_new_doc()`) in `src/` must cause `scripts/test.sh` (`phc check`) to fail non-zero.
 
-### `P01` — PHP 8 `DOMDocument`/`DOMXPath` core & `PDO` `DbToXml` *(Active)*
+### `P01` — PHP 8 `DOMDocument`/`DOMXPath` core & `PDO` `DbToXml` *(Completed)*
 - **Dependencies:** `P00`.
 - **Scope:**
   - Port `XaoRoot`, `DomDoc`, `DomFactory`, and `Exceptions` to strict PHP 8 (`declare(strict_types=1);`, typed properties, `Xao\` namespace) backed by `DOMDocument` and `DOMXPath`.
@@ -60,13 +60,19 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ## M1 — XSLT 3.0 Transformer & Application Framework (`P02`–`P03`)
 
-### `P02` — Pluggable XSLT 3.0 `Transformer` (`SaxonHttpDriver`) & `AppDoc` front controller *(Planned)*
+### `P02` — Pluggable XSLT 3.0 `Transformer` (`SaxonHttpDriver`) & `AppDoc` front controller *(Active)*
 - **Dependencies:** `P01`.
 - **Scope:**
   - Define `Xao\Xslt\XsltDriverInterface` (`transform(string $xml, string $stylesheetPath, array $params = []): string`) so drivers are cleanly swappable.
   - Implement **`SaxonHttpDriver`** calling a local loopback XSLT 3.0 sidecar (`tools/xslt-sidecar/`, e.g., Python `saxonche` HTTP server on `127.0.0.1:8090` with compiled stylesheet caching, XXE/DTD disabled, and stylesheet-root containment) via PHC's native `curl_exec()`.
   - Implement **`ClientSideXslDriver`** (`<?xml-stylesheet?>` PI) as a zero-infra fallback.
   - Port `AppDoc` into a stateless, worker-mode-safe front controller with routing, secure path/slug containment, and gated debug mode (disabling `?xao:XML` / `?xao:Text` unless explicitly enabled).
+- **Workslices:**
+  - `P02-S01` — [Implement XsltDriverInterface, ClientSideXslDriver, and Transformer](https://github.com/ndx-au/XAO-PHP/issues/12) *(deps: none)*
+  - `P02-S02` — [Build loopback XSLT 3.0 sidecar (tools/xslt-sidecar/) with saxonche](https://github.com/ndx-au/XAO-PHP/issues/13) *(deps: none)*
+  - `P02-S03` — [Implement SaxonHttpDriver over PHC curl_exec() with XSLT 3.0 parity tests](https://github.com/ndx-au/XAO-PHP/issues/14) *(deps: `P02-S01`, `P02-S02`)*
+  - `P02-S04` — [Implement stateless, worker-mode-safe AppDoc front controller](https://github.com/ndx-au/XAO-PHP/issues/15) *(deps: `P02-S01`, `P02-S03`)*
+  - `P02-S05` — [Independent P02 phase-exit review and integrated gate verification](https://github.com/ndx-au/XAO-PHP/issues/16) *(deps: `P02-S01`, `P02-S02`, `P02-S03`, `P02-S04` — owns integrated exit gate & known-bad control)*
 - **Integrated exit gate:**
   - End-to-end XSLT 3.0 transformation (using XSLT 3.0 features such as `xsl:mode` / `expand-text` / maps or `xsl:param`) transforms a `DomDoc` through `SaxonHttpDriver` under `phc run` and `phc serve`.
   - **Known-bad control:** Requesting a path-traversal stylesheet (`../../etc/passwd`), passing `?xao:XML=1` with debug disabled, or stopping the sidecar must fail closed with a clean error status (400/403/502) and never leak host files or raw internal XML.
