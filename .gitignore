@@ -9,6 +9,8 @@ config/autoload/*.local.php
 *.mo
 
 # Data
+data/*.sqlite
+data/*.sqlite-*
 data/logs/
 data/cache/
 data/sessions/
