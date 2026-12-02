@@ -3,8 +3,7 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     expand-text="yes">
 
-  <xsl:output method="html" html-version="5" encoding="UTF-8" indent="yes"/>
-  <xsl:mode on-no-match="shallow-skip"/>
+  <xsl:output method="html" encoding="UTF-8" indent="yes"/>
 
   <xsl:param name="siteTitle" select="'XAO-PHP Reference Catalog'"/>
   <xsl:param name="csrfToken" select="''"/>

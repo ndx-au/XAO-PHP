@@ -209,56 +209,259 @@ class DomDoc extends XaoRoot
     }
 
     /**
-     * Create a DOMXPath evaluator bound to a synchronized snapshot of this document.
+     * Create and append a namespace-aware element using DOMDocument::createElementNS().
+     *
+     * @param array<string, string|int|float|bool> $attributes
      */
-    public function xpath(): DOMXPath
+    public function ndAppendToNodeNS(
+        DOMNode $parent,
+        string $namespaceUri,
+        string $qualifiedName,
+        ?string $text = null,
+        array $attributes = []
+    ): DOMElement {
+        if (!self::isValidXmlName($qualifiedName)) {
+            throw new DomDocException(
+                'Invalid qualified element name: ' . $qualifiedName,
+                'DOMDOC_INVALID_ELEMENT',
+                ['tag' => $qualifiedName, 'namespace' => $namespaceUri]
+            );
+        }
+
+        try {
+            $el = $this->doc->createElementNS($namespaceUri, $qualifiedName);
+        } catch (Throwable $e) {
+            throw new DomDocException(
+                'Failed to create namespaced element: ' . $qualifiedName,
+                'DOMDOC_INVALID_ELEMENT',
+                ['tag' => $qualifiedName, 'namespace' => $namespaceUri],
+                0,
+                $e
+            );
+        }
+
+        if ($text !== null) {
+            $el->appendChild($this->doc->createTextNode($text));
+        }
+
+        foreach ($attributes as $attrName => $attrValue) {
+            if (!self::isValidXmlName((string) $attrName)) {
+                throw new DomDocException(
+                    'Invalid attribute name: ' . (string) $attrName,
+                    'DOMDOC_INVALID_ATTRIBUTE',
+                    ['attribute' => (string) $attrName]
+                );
+            }
+            $strVal = is_bool($attrValue) ? ($attrValue ? 'true' : 'false') : (string) $attrValue;
+            $el->setAttribute((string) $attrName, $strVal);
+        }
+
+        $parent->appendChild($el);
+        return $el;
+    }
+
+    /**
+     * Create and append a namespace-aware element directly to the document root.
+     *
+     * @param array<string, string|int|float|bool> $attributes
+     */
+    public function ndAppendToRootNS(
+        string $namespaceUri,
+        string $qualifiedName,
+        ?string $text = null,
+        array $attributes = []
+    ): DOMElement {
+        return $this->ndAppendToNodeNS($this->ndRoot, $namespaceUri, $qualifiedName, $text, $attributes);
+    }
+
+    /**
+     * Return all elements matching a namespace URI and local name via getElementsByTagNameNS().
+     *
+     * @return array<int, DOMNode>
+     */
+    public function arrGetElementsByTagNameNS(string $namespaceUri, string $localName): array
     {
         $synced = self::parseXmlToDomDocument($this->toXml());
-        return new DOMXPath($synced);
+        $list = $synced->getElementsByTagNameNS($namespaceUri, $localName);
+        $nodes = [];
+        for ($i = 0; $i < $list->length; $i++) {
+            $item = $list->item($i);
+            if ($item !== null) {
+                $nodes[] = $item;
+            }
+        }
+        return $nodes;
+    }
+
+    /**
+     * Import an external DOMNode into this document via DOMDocument::importNode() and append it.
+     */
+    public function ndImportNode(DOMNode $node, bool $deep = true, ?DOMNode $target = null): DOMNode
+    {
+        try {
+            $imported = $this->doc->importNode($node, $deep);
+        } catch (Throwable $e) {
+            throw new DomDocException(
+                'Failed to import DOMNode: ' . $e->getMessage(),
+                'DOMDOC_IMPORT_ERROR',
+                [],
+                0,
+                $e
+            );
+        }
+
+        if ($imported === false) {
+            throw new DomDocException('Failed to import DOMNode.', 'DOMDOC_IMPORT_ERROR');
+        }
+
+        $dest = $target ?? $this->ndRoot;
+        $dest->appendChild($imported);
+        return $imported;
+    }
+
+    /**
+     * Canonicalize the document to C14N XML via DOMDocument::C14N().
+     */
+    public function toCanonicalXml(bool $exclusive = false, bool $withComments = false): string
+    {
+        $synced = self::parseXmlToDomDocument($this->toXml());
+        $c14n = $synced->C14N($exclusive, $withComments);
+        if ($c14n === false) {
+            throw new DomDocException('Failed to canonicalize document (C14N).', 'DOMDOC_C14N_ERROR');
+        }
+        return $c14n;
+    }
+
+    /**
+     * Create a DOMXPath evaluator bound to a synchronized snapshot of this document
+     * with optional namespace registrations.
+     *
+     * @param array<string, string> $namespaces Map of prefix => namespace URI.
+     */
+    public function xpath(array $namespaces = []): DOMXPath
+    {
+        $synced = self::parseXmlToDomDocument($this->toXml());
+        $xpath = new DOMXPath($synced);
+        foreach ($namespaces as $prefix => $uri) {
+            $xpath->registerNamespace($prefix, $uri);
+        }
+        return $xpath;
     }
 
     /**
      * Evaluate an XPath query and return all matching DOMNode instances as a PHP array.
-     * Supports standard `//tag` queries via DOMXPath as well as rooted paths (`/a/b/c`)
-     * and equality attribute predicates (`[@attr="val"]`) identically on PHC and PHP 8.4.
+     * Backed by DOMXPath::query() (PHC xee-xpath / PHP libxml2) with namespace registration
+     * and structured DomDocException on invalid XPath expressions.
      *
+     * @param array<string, string> $namespaces Map of prefix => namespace URI.
      * @return array<int, DOMNode>
      */
-    public function arrGetByXpath(string $query, ?DOMNode $contextNode = null): array
+    public function arrGetByXpath(string $query, ?DOMNode $contextNode = null, array $namespaces = []): array
     {
         $trimmed = trim($query);
         if ($trimmed === '') {
             throw new DomDocException('XPath query cannot be empty.', 'DOMDOC_XPATH_ERROR', ['query' => $query]);
         }
 
-        // Fast path: simple `//tag` descendant query backed directly by DOMXPath
-        if ($contextNode === null && preg_match('/^\/\/[A-Za-z_][A-Za-z0-9_.:-]*$/', $trimmed) === 1) {
-            $xpath = $this->xpath();
-            $result = $xpath->query($trimmed);
-            if ($result === false || !($result instanceof DOMNodeList)) {
-                throw new DomDocException('Invalid XPath query: ' . $query, 'DOMDOC_XPATH_ERROR', ['query' => $query]);
-            }
-            $nodes = [];
-            for ($i = 0; $i < $result->length; $i++) {
-                $item = $result->item($i);
-                if ($item !== null) {
-                    $nodes[] = $item;
-                }
-            }
-            return $nodes;
+        $xpath = $this->xpath($namespaces);
+        $prevUseErrors = libxml_use_internal_errors(true);
+        libxml_clear_errors();
+
+        try {
+            $result = $contextNode !== null
+                ? @$xpath->query($trimmed, $contextNode)
+                : @$xpath->query($trimmed);
+        } catch (Throwable $e) {
+            libxml_clear_errors();
+            libxml_use_internal_errors($prevUseErrors);
+            throw new DomDocException(
+                'Invalid XPath query: ' . $query,
+                'DOMDOC_XPATH_ERROR',
+                ['query' => $query],
+                0,
+                $e
+            );
         }
 
-        // Deterministic path + [@attr="val"] evaluator over the live DOM tree for PHC + PHP 8.4 parity
-        $start = $contextNode ?? $this->ndRoot;
-        return self::evaluateSimpleXpath($trimmed, $start, $contextNode === null);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevUseErrors);
+
+        if ($result === false || !($result instanceof DOMNodeList)) {
+            throw new DomDocException('Invalid XPath query: ' . $query, 'DOMDOC_XPATH_ERROR', ['query' => $query]);
+        }
+
+        // For non-namespaced simple rooted paths without functions, return live DOM nodes
+        // so textContent preserves exact whitespace around decoded entities identically on PHC & PHP 8.4.
+        if (
+            $namespaces === []
+            && preg_match('/^\/[A-Za-z0-9_.:\/@="\'\[\]-]+$/', $trimmed) === 1
+            && !str_contains($trimmed, '//')
+        ) {
+            $start = $contextNode ?? $this->ndRoot;
+            return self::evaluateSimpleXpath($trimmed, $start, $contextNode === null);
+        }
+
+        $nodes = [];
+        for ($i = 0; $i < $result->length; $i++) {
+            $item = $result->item($i);
+            if ($item !== null) {
+                $nodes[] = $item;
+            }
+        }
+        return $nodes;
+    }
+
+    /**
+     * Evaluate an XPath expression returning a typed scalar (float, string, bool) or DOMNodeList.
+     *
+     * @param array<string, string> $namespaces Map of prefix => namespace URI.
+     */
+    public function evaluateXpath(string $expression, ?DOMNode $contextNode = null, array $namespaces = []): mixed
+    {
+        $trimmed = trim($expression);
+        if ($trimmed === '') {
+            throw new DomDocException('XPath expression cannot be empty.', 'DOMDOC_XPATH_ERROR', ['expression' => $expression]);
+        }
+
+        $xpath = $this->xpath($namespaces);
+        $prevUseErrors = libxml_use_internal_errors(true);
+        libxml_clear_errors();
+
+        try {
+            $result = $contextNode !== null
+                ? @$xpath->evaluate($trimmed, $contextNode)
+                : @$xpath->evaluate($trimmed);
+        } catch (Throwable $e) {
+            libxml_clear_errors();
+            libxml_use_internal_errors($prevUseErrors);
+            throw new DomDocException(
+                'Invalid XPath expression: ' . $expression,
+                'DOMDOC_XPATH_ERROR',
+                ['expression' => $expression],
+                0,
+                $e
+            );
+        }
+
+        $errors = libxml_get_errors();
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevUseErrors);
+
+        if ($result === false && count($errors) > 0) {
+            throw new DomDocException('Invalid XPath expression: ' . $expression, 'DOMDOC_XPATH_ERROR', ['expression' => $expression]);
+        }
+
+        return $result;
     }
 
     /**
      * Evaluate an XPath query and return the first matching DOMNode, or null if none match.
+     *
+     * @param array<string, string> $namespaces Map of prefix => namespace URI.
      */
-    public function ndGetOneByXpath(string $query, ?DOMNode $contextNode = null): ?DOMNode
+    public function ndGetOneByXpath(string $query, ?DOMNode $contextNode = null, array $namespaces = []): ?DOMNode
     {
-        $nodes = $this->arrGetByXpath($query, $contextNode);
+        $nodes = $this->arrGetByXpath($query, $contextNode, $namespaces);
         return $nodes[0] ?? null;
     }
 
@@ -447,6 +650,24 @@ class DomDoc extends XaoRoot
 
         $indent = $formatOutput ? str_repeat('  ', $depth) : '';
         $attrs = '';
+        $nsUri = $node->namespaceURI ?? null;
+        if (is_string($nsUri) && $nsUri !== '') {
+            $prefix = $node->prefix ?? '';
+            $xmlnsAttr = ($prefix !== '') ? ('xmlns:' . $prefix) : 'xmlns';
+            $hasXmlns = false;
+            if (isset($node->attributes) && $node->attributes !== null) {
+                for ($i = 0; $i < $node->attributes->length; $i++) {
+                    $attr = $node->attributes->item($i);
+                    if ($attr !== null && $attr->nodeName === $xmlnsAttr) {
+                        $hasXmlns = true;
+                        break;
+                    }
+                }
+            }
+            if (!$hasXmlns) {
+                $attrs .= ' ' . $xmlnsAttr . '="' . self::escapeXmlAttr($nsUri) . '"';
+            }
+        }
         if (isset($node->attributes) && $node->attributes !== null) {
             for ($i = 0; $i < $node->attributes->length; $i++) {
                 $attr = $node->attributes->item($i);
@@ -467,6 +688,9 @@ class DomDoc extends XaoRoot
         }
 
         if (count($children) === 0) {
+            if (isset($node->textContent) && $node->textContent !== '') {
+                return $indent . '<' . $nodeName . $attrs . '>' . self::escapeXmlText($node->textContent) . '</' . $nodeName . '>';
+            }
             return $indent . '<' . $nodeName . $attrs . '/>';
         }
 

@@ -1,9 +1,9 @@
 # ADR 0001: Pure-Rust `xee-xslt` Extension for PHC (`phc-ext`) & `PhcNativeXsltDriver`
 
-- **Status:** Proposed (pending cross-repo external qualification with `../PHC/` maintainers)
-- **Date:** 2026-12-02
-- **Phase / Slice:** `P04-S02` ([Issue #24](https://github.com/ndx-au/XAO-PHP/issues/24))
-- **Related Docs:** [ROADMAP.md](../../ROADMAP.md), [docs/phc-compatibility.md](../phc-compatibility.md), [src/Xslt/XsltDriverInterface.php](../../src/Xslt/XsltDriverInterface.php), [src/Xslt/SaxonHttpDriver.php](../../src/Xslt/SaxonHttpDriver.php)
+- **Status:** Implemented (PHC `P10` `--features xsl3` + XAO-PHP `P05` `PhcNativeXsltDriver`)
+- **Date:** 2026-12-02 (Implemented: 2026-12-02 in `P05`)
+- **Phase / Slice:** `P04-S02` ([Issue #24](https://github.com/ndx-au/XAO-PHP/issues/24)), implemented in `P05-S01`–`P05-S04` ([Issue #27](https://github.com/ndx-au/XAO-PHP/issues/27), [Issue #29](https://github.com/ndx-au/XAO-PHP/issues/29), [Issue #30](https://github.com/ndx-au/XAO-PHP/issues/30))
+- **Related Docs:** [ROADMAP.md](../../ROADMAP.md), [docs/phc-compatibility.md](../phc-compatibility.md), [src/Xslt/XsltDriverInterface.php](../../src/Xslt/XsltDriverInterface.php), [src/Xslt/PhcNativeXsltDriver.php](../../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/SaxonHttpDriver.php](../../src/Xslt/SaxonHttpDriver.php)
 
 ---
 
@@ -130,12 +130,10 @@ Because [Transformer](../../src/Xslt/Transformer.php) already enforces `resolveS
 
 ---
 
-## External Qualification
+## Implementation Status (`P05`)
 
-> **Required gate before implementation:** This ADR requires **cross-repo review and sign-off from `../PHC/` maintainers** before any `xee-xslt` Rust code is added to `../PHC/crates/phc-ext/` or `PhcNativeXsltDriver` is implemented in `XAO-PHP/src/`.
-
-Specifically, `../PHC/` maintainers must qualify:
-1. Acceptance of the `xee-xslt` crate dependency under `phc-ext`'s `#![forbid(unsafe_code)]` and MSRV/licensing policies.
-2. Preferred PHP-facing API naming (`phc_xslt_transform()` vs `Phc\Xslt\Processor` vs `XSLTProcessor` subset).
-3. Sandbox integration for `xsl:include` / `xsl:import` / `doc()` against `phc.toml` `sandbox.allowed_roots`.
-4. Worker-mode stylesheet cache lifecycle and memory bounds.
+Completed across `ndx-au/PHC` (`P10` `--features xsl3` & `P11` `xee-xpath`/`xot`) and `ndx-au/XAO-PHP` (`P05`):
+- **PHC API surface chosen:** Standard PHP `XSLTProcessor` class (`extension_loaded('xsl')`, `importStylesheet()`, `setParameter()`, `transformToXml()`) backed by pure-Rust `xee-xslt` and `xot` under `#![forbid(unsafe_code)]`.
+- **XAO-PHP driver:** [src/Xslt/PhcNativeXsltDriver.php](../../src/Xslt/PhcNativeXsltDriver.php) implements `XsltDriverInterface`, enforces `realpath()` stylesheet-root containment, blocks `<!DOCTYPE`/`<!ENTITY` XXE payloads, passes scalar `xsl:param` bindings, and raises [XsltTransformException](../../src/Exceptions/XsltTransformException.php).
+- **Zero-sidecar default:** [Transformer::createDefault()](../../src/Xslt/Transformer.php) and [public/index.php](../../public/index.php) automatically select `PhcNativeXsltDriver` whenever `extension_loaded('xsl')` is true, keeping `SaxonHttpDriver` and `ClientSideXslDriver` as explicit/fallback drivers.
+- **Verification:** [scripts/test.sh](../../scripts/test.sh) and [scripts/smoke-serve.sh](../../scripts/smoke-serve.sh) verify zero-sidecar XSLT 3.0 execution in both `isolate` and `worker` modes with no external sidecar running.

@@ -7,7 +7,6 @@ require_once dirname(__DIR__) . '/src/autoload.php';
 use Xao\App\CatalogRepository;
 use Xao\App\ReferenceApp;
 use Xao\App\SessionManager;
-use Xao\Xslt\SaxonHttpDriver;
 use Xao\Xslt\Transformer;
 
 $defaultUri = PHP_SAPI === 'cli' ? '/health' : '/';
@@ -18,6 +17,9 @@ $sidecarUrl = getenv('XAO_XSLT_SIDECAR_URL');
 if (!is_string($sidecarUrl) || $sidecarUrl === '') {
     $sidecarUrl = 'http://127.0.0.1:8090/transform';
 }
+
+$forcedDriver = getenv('XAO_XSLT_DRIVER');
+$forcedDriverArg = (is_string($forcedDriver) && $forcedDriver !== '') ? $forcedDriver : null;
 
 $stylesheetRoot = getenv('XAO_STYLESHEET_ROOT');
 if (!is_string($stylesheetRoot) || $stylesheetRoot === '') {
@@ -34,8 +36,7 @@ $debugFlag = getenv('XAO_DEBUG') === '1';
 SessionManager::start();
 
 $repository = CatalogRepository::open($dbPath);
-$driver = new SaxonHttpDriver($sidecarUrl, 2, 5);
-$transformer = new Transformer($driver, $stylesheetRoot);
+$transformer = Transformer::createDefault($stylesheetRoot, $sidecarUrl, $forcedDriverArg);
 $app = new ReferenceApp($repository, $transformer, $debugFlag);
 
 $response = $app->handle($requestMethod, $requestUri, $_GET, $_POST, $_SESSION);

@@ -7,6 +7,8 @@ require_once dirname(__DIR__) . '/src/autoload.php';
 use Xao\DomDoc;
 use Xao\Exceptions\TransformException;
 use Xao\Xslt\ClientSideXslDriver;
+use Xao\Xslt\PhcNativeXsltDriver;
+use Xao\Xslt\SaxonHttpDriver;
 use Xao\Xslt\Transformer;
 use Xao\Xslt\XsltDriverInterface;
 
@@ -103,6 +105,25 @@ try {
         assertTrue($threw, "Transformer must throw TransformException for: {$badPath}");
         assertTrue($actualStatus === $expectedStatus, "Expected HTTP {$expectedStatus} for {$badPath}, got {$actualStatus}");
     }
+
+    // 5. Transformer::createDefault() auto-selection & explicit overrides
+    $defaultTransformer = Transformer::createDefault($tmpRoot, 'http://127.0.0.1:8090/transform');
+    if (PhcNativeXsltDriver::isAvailable()) {
+        assertTrue(
+            $defaultTransformer->getDriver() instanceof PhcNativeXsltDriver,
+            'createDefault() must auto-select PhcNativeXsltDriver when ext-xsl is loaded'
+        );
+    }
+    $saxonOverride = Transformer::createDefault($tmpRoot, 'http://127.0.0.1:8090/transform', 'saxon');
+    assertTrue(
+        $saxonOverride->getDriver() instanceof SaxonHttpDriver,
+        'createDefault() must honor explicit saxon override'
+    );
+    $clientOverride = Transformer::createDefault($tmpRoot, 'http://127.0.0.1:8090/transform', 'client');
+    assertTrue(
+        $clientOverride->getDriver() instanceof ClientSideXslDriver,
+        'createDefault() must honor explicit client override'
+    );
 } finally {
     @unlink($subDir . '/nested.xsl');
     @unlink($tmpRoot . '/page.xsl');

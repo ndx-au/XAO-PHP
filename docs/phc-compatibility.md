@@ -13,11 +13,12 @@ It serves two audiences:
 | # | Area | Severity | Primary XAO-PHP Reference | Status |
 |---|------|----------|---------------------------|--------|
 | 1 | Worker-mode closure autoloader | High | [src/autoload.php](../src/autoload.php) | Workaround in place |
-| 2 | `DOMDocument` unnamed root & `loadXML` root binding | High | [src/DomDoc.php](../src/DomDoc.php) | Workaround in place |
-| 3 | `DOMXPath` predicate subset limitations | Medium | [src/DomDoc.php](../src/DomDoc.php) | Workaround in place |
-| 4 | `LIBXML_NONET` constant / XXE hardening | Medium | [src/DomDoc.php](../src/DomDoc.php), [src/DomFactory.php](../src/DomFactory.php) | Workaround in place |
+| 2 | `DOMDocument` unnamed root & namespace-aware DOM (`xot`) | High | [src/DomDoc.php](../src/DomDoc.php) | Resolved in PHC `P11` (`xot`) |
+| 3 | `DOMXPath` queries, `evaluate()`, `registerNamespace()`, predicates (`xee-xpath`) | Medium | [src/DomDoc.php](../src/DomDoc.php) | Resolved in PHC `P11` (`xee-xpath`) |
+| 4 | `LIBXML_NONET` constant / XXE hardening | Medium | [src/DomDoc.php](../src/DomDoc.php), [src/DomFactory.php](../src/DomFactory.php) | Defense-in-depth in place |
 | 5 | `phc.toml` relative path resolution | Medium | [phc.toml](../phc.toml), [public/index.php](../public/index.php) | Workaround in place |
 | 6 | Environment variable allowlist & sandbox defaults | Medium | [phc.toml](../phc.toml), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh) | Documented & configured |
+| 7 | Native in-process XSLT 3.0 (`XSLTProcessor`, `--features xsl3`) | High | [src/Xslt/PhcNativeXsltDriver.php](../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/Transformer.php](../src/Xslt/Transformer.php) | Implemented in PHC `P10` & XAO-PHP `P05` |
 
 ---
 
@@ -137,6 +138,19 @@ In `phc.toml`, paths such as `document_root = "public"`, `bootstrap = "src/autol
    ```
 2. In [public/index.php](../public/index.php), treat every `getenv('XAO_*')` call as optional and fall back to safe, deterministic defaults (`http://127.0.0.1:8090/transform`, `dirname(__DIR__) . '/stylesheets'`, `dirname(__DIR__) . '/data/catalog.sqlite'`, and `$debug = false` unless `XAO_DEBUG === '1'`).
 3. Keep `display_errors = "0"` in `[ini]` so internal paths or stack traces are never leaked in HTTP responses.
+
+---
+
+## 7. Native In-Process XSLT 3.0 (`XSLTProcessor`, `--features xsl3`)
+
+**Files:** [src/Xslt/PhcNativeXsltDriver.php](../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/Transformer.php](../src/Xslt/Transformer.php), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh)
+
+### PHC `P10` & `P11` Capabilities
+With PHC `P10` (`--features xsl3`, pure-Rust `xee-xslt`) and `P11` (`xee-xpath` + `xot` namespace-aware DOM):
+- `extension_loaded('xsl')` is `true` and `XSLTProcessor` executes XSLT 3.0 stylesheets (`expand-text="yes"`, `xsl:param`, `xsl:mode`) in-process with zero external sidecar.
+- `DomDoc` leverages native `createElementNS()`, `getElementsByTagNameNS()`, `importNode()`, `C14N()`, and `DOMXPath::query()` / `evaluate()` / `registerNamespace()` with full PHP 8.4 parity.
+- `Transformer::createDefault()` and `public/index.php` auto-select `PhcNativeXsltDriver` whenever `extension_loaded('xsl')` is true, falling back to `SaxonHttpDriver` or `ClientSideXslDriver` when needed.
+- `scripts/smoke-serve.sh` automatically runs in zero-sidecar mode against `phc` built with `--features xsl3` in both `isolate` and `worker` modes.
 
 ---
 

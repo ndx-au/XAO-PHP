@@ -91,4 +91,57 @@ try {
 }
 assert_true($caughtEmptyRoot, 'empty root throws DomDocException');
 
+// 9. Namespace-aware DOM (createElementNS, getElementsByTagNameNS, importNode, C14N)
+$nsUri = 'urn:ndx:xao:test';
+$nsDoc = new DomDoc('envelope');
+$nsDoc->ndAppendToRootNS($nsUri, 'xao:entry', 'First Entry', ['id' => 'e1']);
+$nsDoc->ndAppendToRootNS($nsUri, 'xao:entry', 'Second Entry', ['id' => 'e2']);
+
+$nsNodes = $nsDoc->arrGetElementsByTagNameNS($nsUri, 'entry');
+assert_true(count($nsNodes) === 2, 'getElementsByTagNameNS returns 2 entries');
+assert_true($nsNodes[0]->textContent === 'First Entry', 'first namespaced entry text');
+assert_true($nsNodes[1]->textContent === 'Second Entry', 'second namespaced entry text');
+
+// importNode from an external DOMDocument
+$extDoc = new DomDoc(DomDoc::parseXmlToDomDocument('<badge level="gold">Verified</badge>'));
+$extRoot = $extDoc->getRoot();
+$nsDoc->ndImportNode($extRoot, true);
+$badgeNode = $nsDoc->ndGetOneByXpath('/envelope/badge[@level="gold"]');
+assert_true($badgeNode !== null && $badgeNode->textContent === 'Verified', 'importNode + predicate XPath');
+
+// C14N canonicalization
+$c14n = $nsDoc->toCanonicalXml();
+assert_true(str_contains($c14n, '<xao:entry xmlns:xao="urn:ndx:xao:test" id="e1">First Entry</xao:entry>'), 'C14N output contains canonical namespaced element');
+assert_true(str_contains($c14n, '<badge level="gold">Verified</badge>'), 'C14N output contains imported badge');
+
+// 10. DOMXPath with registerNamespace(), predicates, and evaluate()
+$nsMap = ['x' => $nsUri];
+$e2Node = $nsDoc->ndGetOneByXpath('//x:entry[@id="e2"]', null, $nsMap);
+assert_true($e2Node !== null && $e2Node->textContent === 'Second Entry', 'namespaced XPath with attribute predicate');
+
+$entryCount = $nsDoc->evaluateXpath('count(//x:entry)', null, $nsMap);
+assert_true((int) $entryCount === 2, 'evaluateXpath count(//x:entry) == 2');
+
+$firstText = $nsDoc->evaluateXpath('string(//x:entry[@id="e1"])', null, $nsMap);
+assert_true($firstText === 'First Entry', 'evaluateXpath string() returns First Entry');
+
+// 11. Known-bad control: invalid XPath expression raises DomDocException
+$caughtBadXpath = false;
+try {
+    $nsDoc->arrGetByXpath('//x:entry[[[@id=');
+} catch (DomDocException $e) {
+    $caughtBadXpath = true;
+    assert_true($e->getErrorCode() === 'DOMDOC_XPATH_ERROR', 'invalid XPath error code');
+}
+assert_true($caughtBadXpath, 'invalid XPath query must throw DomDocException');
+
+$caughtBadEval = false;
+try {
+    $nsDoc->evaluateXpath('count(//broken[[[)');
+} catch (DomDocException $e) {
+    $caughtBadEval = true;
+    assert_true($e->getErrorCode() === 'DOMDOC_XPATH_ERROR', 'invalid evaluateXpath error code');
+}
+assert_true($caughtBadEval, 'invalid XPath expression in evaluateXpath must throw DomDocException');
+
 echo "dom_doc_test: ok\n";

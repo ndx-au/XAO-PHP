@@ -31,6 +31,44 @@ class Transformer
         $this->stylesheetRoot = rtrim($realRoot, DIRECTORY_SEPARATOR);
     }
 
+    /**
+     * Auto-select the best available XSLT driver:
+     * 1. Explicit override ($forcedDriver or XAO_XSLT_DRIVER: 'native'|'saxon'|'client')
+     * 2. PhcNativeXsltDriver (in-process, zero-sidecar) when extension_loaded('xsl') is true
+     * 3. SaxonHttpDriver when a sidecar URL is provided
+     * 4. ClientSideXslDriver fallback
+     */
+    public static function createDefault(
+        string $stylesheetRoot,
+        ?string $sidecarUrl = null,
+        ?string $forcedDriver = null
+    ): self {
+        $mode = $forcedDriver !== null ? strtolower(trim($forcedDriver)) : '';
+        if ($mode === '') {
+            $envDriver = getenv('XAO_XSLT_DRIVER');
+            if (is_string($envDriver) && trim($envDriver) !== '') {
+                $mode = strtolower(trim($envDriver));
+            }
+        }
+
+        if ($mode === 'native') {
+            $driver = new PhcNativeXsltDriver($stylesheetRoot);
+        } elseif ($mode === 'saxon') {
+            $url = ($sidecarUrl !== null && $sidecarUrl !== '') ? $sidecarUrl : 'http://127.0.0.1:8090/transform';
+            $driver = new SaxonHttpDriver($url, 2, 5);
+        } elseif ($mode === 'client') {
+            $driver = new ClientSideXslDriver();
+        } elseif (PhcNativeXsltDriver::isAvailable()) {
+            $driver = new PhcNativeXsltDriver($stylesheetRoot);
+        } elseif ($sidecarUrl !== null && $sidecarUrl !== '') {
+            $driver = new SaxonHttpDriver($sidecarUrl, 2, 5);
+        } else {
+            $driver = new ClientSideXslDriver();
+        }
+
+        return new self($driver, $stylesheetRoot);
+    }
+
     public function getDriver(): XsltDriverInterface
     {
         return $this->driver;

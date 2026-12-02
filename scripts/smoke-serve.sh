@@ -55,19 +55,31 @@ assert_no_php_warnings() {
     fi
 }
 
-echo "==> Starting loopback XSLT 3.0 sidecar on 127.0.0.1:${SIDECAR_PORT}"
-./tools/xslt-sidecar/run.sh --port "$SIDECAR_PORT" --stylesheet-root stylesheets >"$TMP_DIR/sidecar.log" 2>&1 &
-SIDECAR_PID=$!
-
-sidecar_ready=0
-for _ in $(seq 1 40); do
-    if curl -sf "http://127.0.0.1:${SIDECAR_PORT}/health" >/dev/null 2>&1; then
-        sidecar_ready=1
-        break
+USE_SIDECAR="${XAO_SMOKE_USE_SIDECAR:-0}"
+if [[ "$USE_SIDECAR" != "1" ]]; then
+    if "$PHC" run -r 'exit(extension_loaded("xsl") ? 0 : 1);' >/dev/null 2>&1; then
+        echo "==> Native PHC XSLTProcessor (--features xsl3) detected: running in ZERO-SIDECAR mode"
+    else
+        echo "==> Native PHC XSLTProcessor not enabled: falling back to loopback XSLT 3.0 sidecar"
+        USE_SIDECAR="1"
     fi
-    sleep 0.2
-done
-[[ $sidecar_ready -eq 1 ]] || { cat "$TMP_DIR/sidecar.log" >&2; fail "XSLT sidecar failed to start"; }
+fi
+
+if [[ "$USE_SIDECAR" == "1" ]]; then
+    echo "==> Starting loopback XSLT 3.0 sidecar on 127.0.0.1:${SIDECAR_PORT}"
+    ./tools/xslt-sidecar/run.sh --port "$SIDECAR_PORT" --stylesheet-root stylesheets >"$TMP_DIR/sidecar.log" 2>&1 &
+    SIDECAR_PID=$!
+
+    sidecar_ready=0
+    for _ in $(seq 1 40); do
+        if curl -sf "http://127.0.0.1:${SIDECAR_PORT}/health" >/dev/null 2>&1; then
+            sidecar_ready=1
+            break
+        fi
+        sleep 0.2
+    done
+    [[ $sidecar_ready -eq 1 ]] || { cat "$TMP_DIR/sidecar.log" >&2; fail "XSLT sidecar failed to start"; }
+fi
 
 run_mode_suite() {
     local mode="$1"
