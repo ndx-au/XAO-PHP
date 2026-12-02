@@ -97,7 +97,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ## M2 — PHC Co-Evolution & Quality Gates (`P04`)
 
-### `P04` — PHC compatibility report, `xee-xslt` extension proposal & CI *(Planned)*
+### `P04` — PHC compatibility report, `xee-xslt` extension proposal & CI *(Completed)*
 - **Dependencies:** `P03`.
 - **Scope:**
   - Document every PHC compatibility finding, edge case, or bug surfaced while building and running XAO-PHP (`docs/phc-compatibility.md`).
