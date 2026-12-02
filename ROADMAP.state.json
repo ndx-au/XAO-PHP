@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-02T00:00:10Z",
+  "reconciled_at_utc": "2026-12-02T00:06:17Z",
   "roadmap_path": "ROADMAP.md",
   "roadmap_content_hash": "sha256:6a4ae2265c5dc76d0eb07568a7dab3a492c71327e25caa516b2746828ae0f72f",
   "phases": {
@@ -417,7 +417,7 @@
       "flags": []
     },
     "P04": {
-      "status": "planned",
+      "status": "in_progress",
       "dependencies": [
         "P03"
       ],
@@ -435,10 +435,12 @@
           "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/22",
           "title": "[P04-S01] Write PHC compatibility report (docs/phc-compatibility.md)",
           "dependencies": [],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T23:58:49Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-02T00:05:24Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/22#issuecomment-7330126657"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -450,10 +452,12 @@
           "dependencies": [
             "P04-S01"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T23:59:07Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-02T00:05:27Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/24#issuecomment-7330127650"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -463,10 +467,12 @@
           "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/23",
           "title": "[P04-S03] Replace legacy 2003 phpDocumentor HTML (docs/api/) with concise Markdown API docs",
           "dependencies": [],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T23:58:51Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-02T00:05:30Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/23#issuecomment-7330128908"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -480,10 +486,12 @@
             "P04-S02",
             "P04-S03"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T23:59:25Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-02T00:05:34Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/25#issuecomment-7330129928"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -500,8 +508,10 @@
           ],
           "state": "OPEN",
           "state_reason": null,
-          "updated_at": "2026-12-01T23:59:38Z",
-          "evidence_links": [],
+          "updated_at": "2026-12-02T00:05:36Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/26#issuecomment-7330131168"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         }
