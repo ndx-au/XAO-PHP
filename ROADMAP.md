@@ -118,12 +118,18 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ## M3 — Native PHC XSLT 3.0 & CommonMark XML Aggregation (`P05`–`P06`)
 
-### `P05` — Native PHC `XSLTProcessor` (`PhcNativeXsltDriver`) & `xee-xpath`/`xot` DOM Upgrade *(Planned — ready for `$ndx-compose-workslices P05`)*
+### `P05` — Native PHC `XSLTProcessor` (`PhcNativeXsltDriver`) & `xee-xpath`/`xot` DOM Upgrade *(Active)*
 - **Dependencies:** `P04` (completed) and `../PHC/` `P10` (`--features xsl3`) + `P11` (`xee-xpath`/`xot`, both completed in `ndx-au/PHC`).
 - **Scope:**
   - Implement `Xao\Xslt\PhcNativeXsltDriver` wrapping PHC's native in-process `XSLTProcessor` (`--features xsl3`, `xee-xslt`/`xot`) with parameter passing (`setParameter`), stylesheet-root containment, and structured `XsltTransformException` error handling.
   - Auto-select `PhcNativeXsltDriver` as the default zero-sidecar driver when `extension_loaded('xsl')` is true (keeping `SaxonHttpDriver` and `ClientSideXslDriver` as fallbacks, so `phc serve` runs the full XSLT 3.0 reference app with zero external sidecar).
   - Upgrade `DomDoc` and tests to leverage PHC's `P11` `xee-xpath` (`DOMXPath::query()`/`evaluate()`, `registerNamespace()`, predicates) and `xot` namespace-aware DOM (`createElementNS`, `getElementsByTagNameNS`, `importNode`, `C14N`), updating `docs/phc-compatibility.md` and marking `docs/decisions/0001-phc-xee-xslt-extension.md` as Implemented.
+- **Workslices:**
+  - `P05-S01` — [Implement PhcNativeXsltDriver wrapping PHC native XSLTProcessor (--features xsl3)](https://github.com/ndx-au/XAO-PHP/issues/27) *(deps: none)*
+  - `P05-S02` — [Auto-select PhcNativeXsltDriver as default zero-sidecar driver and update smoke-serve.sh](https://github.com/ndx-au/XAO-PHP/issues/29) *(deps: `P05-S01`)*
+  - `P05-S03` — [Upgrade DomDoc and tests for PHC P11 xee-xpath and xot namespace-aware DOM](https://github.com/ndx-au/XAO-PHP/issues/28) *(deps: none)*
+  - `P05-S04` — [Update docs/phc-compatibility.md and mark ADR 0001 as Implemented](https://github.com/ndx-au/XAO-PHP/issues/30) *(deps: `P05-S01`, `P05-S02`, `P05-S03`)*
+  - `P05-S05` — [Independent P05 phase-exit review and integrated gate verification](https://github.com/ndx-au/XAO-PHP/issues/31) *(deps: `P05-S01`, `P05-S02`, `P05-S03`, `P05-S04` — owns integrated exit gate & known-bad control)*
 - **Integrated exit gate:**
   - `./scripts/test.sh` and `./scripts/smoke-serve.sh` pass against `phc` built with `--features xsl3` with **no** `xslt-sidecar` running, exercising real XSLT 3.0 transformations, parameters, and namespace-aware `DOMXPath` in both `isolate` and `worker` modes.
   - **Known-bad control:** A stylesheet attempting path traversal (`../../etc/passwd`) or `xsl:include`/`document()` outside the PHC document-root sandbox must fail closed with zero host file leakage; passing an invalid XPath or malformed stylesheet must raise a structured XAO exception.
