@@ -1,10 +1,37 @@
-name: CI runner check
-on: workflow_dispatch
+name: CI
 
-permissions: {}
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
+  php-ci:
+    name: PHP 8.4 syntax, unit tests & docs links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: dom, xml, pdo, pdo_sqlite, curl, mbstring
+          coverage: none
+
+      - name: Run PHP 8.4 syntax, unit tests, and doc-link checks
+        run: bash scripts/ci.sh
+
   check-runner:
+    name: CI runner check
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Show assigned runner

@@ -1,0 +1,146 @@
+# PHC Compatibility Report
+
+This report documents every runtime behavior, edge case, and workaround discovered while building, testing, and serving **XAO-PHP** on the Rust-based **PHC** application server (`phc check`, `phc run`, `phc serve` in both `isolate` and `worker` modes) across phases `P00`–`P03`, compared against PHP 8.4.
+
+It serves two audiences:
+- **XAO-PHP contributors**, who must keep `src/`, `public/`, and `tests/` 100% compatible with both PHC and PHP 8.4 (`scripts/test.sh` enforces identical stdout/stderr parity).
+- **PHC maintainers** (`../PHC/`), who can use these concrete findings to close runtime gaps in `phc-vm`, `phc-ext`, and `phc-serve`.
+
+---
+
+## Summary of Findings
+
+| # | Area | Severity | Primary XAO-PHP Reference | Status |
+|---|------|----------|---------------------------|--------|
+| 1 | Worker-mode closure autoloader | High | [src/autoload.php](../src/autoload.php) | Workaround in place |
+| 2 | `DOMDocument` unnamed root & `loadXML` root binding | High | [src/DomDoc.php](../src/DomDoc.php) | Workaround in place |
+| 3 | `DOMXPath` predicate subset limitations | Medium | [src/DomDoc.php](../src/DomDoc.php) | Workaround in place |
+| 4 | `LIBXML_NONET` constant / XXE hardening | Medium | [src/DomDoc.php](../src/DomDoc.php), [src/DomFactory.php](../src/DomFactory.php) | Workaround in place |
+| 5 | `phc.toml` relative path resolution | Medium | [phc.toml](../phc.toml), [public/index.php](../public/index.php) | Workaround in place |
+| 6 | Environment variable allowlist & sandbox defaults | Medium | [phc.toml](../phc.toml), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh) | Documented & configured |
+
+---
+
+## 1. Worker-Mode Closure Autoloader Behavior
+
+**Files:** [src/autoload.php](../src/autoload.php), [phc.toml](../phc.toml)
+
+### Observed PHC Behavior
+In `phc serve` with `mode = "worker"` and `[worker] bootstrap = "src/autoload.php"`, registering an anonymous closure via `spl_autoload_register(static function (string $class): void { ... })` does not reliably persist across consecutive worker requests once the bootstrap frame completes. Subsequent requests in the same worker can fail to autoload classes under `Xao\`.
+
+### Workaround / Mitigation
+Register a **named global function** (`xao_autoload`) guarded by `function_exists()` and a sentinel constant (`XAO_AUTOLOADER_REGISTERED`) so repeated `require_once` calls and persistent worker reuse both resolve `Xao\` classes deterministically:
+
+```php
+if (!function_exists('xao_autoload')) {
+    function xao_autoload(string $class): void
+    {
+        $prefix = 'Xao\\';
+        if (!str_starts_with($class, $prefix)) {
+            return;
+        }
+        $relative = substr($class, strlen($prefix));
+        $file = __DIR__ . DIRECTORY_SEPARATOR . str_replace('\\', DIRECTORY_SEPARATOR, $relative) . '.php';
+        if (is_file($file)) {
+            require_once $file;
+        }
+    }
+}
+
+if (!defined('XAO_AUTOLOADER_REGISTERED')) {
+    define('XAO_AUTOLOADER_REGISTERED', true);
+    spl_autoload_register('xao_autoload');
+}
+```
+
+---
+
+## 2. `DOMDocument` Unnamed Root & `loadXML` Root Binding
+
+**Files:** [src/DomDoc.php](../src/DomDoc.php), [src/DomFactory.php](../src/DomFactory.php), [tests/domdoc_test.php](../tests/dom_doc_test.php)
+
+### Observed PHC Behavior
+When constructing a `DOMDocument` and calling `$doc->loadXML($xml)` or inspecting `$doc->documentElement` / `$doc->firstChild`:
+- PHP 8.4 always binds `$doc->documentElement` to the parsed root `DOMElement` immediately after `loadXML()`.
+- Under PHC's `phc-ext` XML implementation, freshly loaded or programmatically constructed documents can differ in how `documentElement` vs `childNodes` / `firstChild` expose the root element, and in-memory mutations followed by `DOMXPath` evaluation can see a stale tree unless synchronized through XML serialization/reload.
+
+### Workaround / Mitigation
+1. `DomDoc::getRoot()` and internal root-extraction helpers in [src/DomDoc.php](../src/DomDoc.php) inspect `documentElement` and fall back to scanning `childNodes` for the first `DOMElement` (`XML_ELEMENT_NODE`), ensuring identical root binding on PHC and PHP 8.4.
+2. `DomDoc::parseXmlToDomDocument()` validates non-empty XML, rejects DOCTYPE/entity declarations before parsing, and verifies a valid root element exists before returning the `DOMDocument`.
+3. `DomDoc::xpath()` creates a `DOMXPath` over a synchronized snapshot of the document so queries reflect all appended/consumed nodes identically on both runtimes.
+
+---
+
+## 3. `DOMXPath` Predicate Subset Limitations
+
+**Files:** [src/DomDoc.php](../src/DomDoc.php), [tests/domdoc_test.php](../tests/dom_doc_test.php)
+
+### Observed PHC Behavior
+PHC's `DOMXPath::query()` supports simple descendant queries (such as `//item`), but complex rooted paths (`/root/items/item`) and attribute equality predicates (`//item[@id="42"]` or `/catalog/item[@slug="domdoc"]`) do not match the full libxml2 XPath 1.0 grammar in all cases.
+
+### Workaround / Mitigation
+In [src/DomDoc.php](../src/DomDoc.php), `DomDoc::arrGetByXpath()` and `DomDoc::ndGetOneByXpath()` use a two-tier strategy:
+1. **Fast path:** Simple `//tag` descendant queries are delegated directly to `DOMXPath::query()`.
+2. **Deterministic fallback:** Rooted paths (`/a/b/c`) and attribute equality predicates (`[@attr="val"]`) are evaluated deterministically over the live DOM tree in pure PHP, guaranteeing byte-for-byte parity between `phc run` and `php` 8.4.
+
+---
+
+## 4. `LIBXML_NONET` Constant & XXE Hardening
+
+**Files:** [src/DomDoc.php](../src/DomDoc.php), [src/DomFactory.php](../src/DomFactory.php), [tools/xslt-sidecar/server.py](../tools/xslt-sidecar/server.py)
+
+### Observed PHC Behavior
+`LIBXML_NONET` is a standard PHP `libxml` constant used to disable network access during XML parsing (`$doc->loadXML($xml, LIBXML_NONET)`). Because PHC does not link C `libxml2`, `LIBXML_NONET` may be undefined in PHC environments, which causes an undefined constant error if referenced directly.
+
+### Workaround / Mitigation
+1. Guard the constant lookup at runtime in [src/DomDoc.php](../src/DomDoc.php):
+   ```php
+   $options = defined('LIBXML_NONET') ? (int) constant('LIBXML_NONET') : 0;
+   $loaded = @$doc->loadXML($xml, $options);
+   ```
+2. Enforce defense-in-depth XXE protection before `loadXML()` by explicitly rejecting `<!DOCTYPE` and `<!ENTITY` declarations in `DomDoc::parseXmlToDomDocument()` (throwing `Xao\Exceptions\XmlParseException`).
+3. In the XSLT 3.0 sidecar ([tools/xslt-sidecar/server.py](../tools/xslt-sidecar/server.py)), DTD/external entity resolution is disabled independently at the SaxonC-HE processor layer.
+
+---
+
+## 5. `phc.toml` Relative Path Resolution
+
+**Files:** [phc.toml](../phc.toml), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh)
+
+### Observed PHC Behavior
+In `phc.toml`, paths such as `document_root = "public"`, `bootstrap = "src/autoload.php"`, and `sandbox.allowed_roots = ["public", "src", "stylesheets", "data", "tools/xslt-sidecar/fixtures"]` are resolved relative to the configuration file / server working directory. Inside PHP request handlers (`public/index.php`), relying on the process current working directory (`getcwd()`) can diverge between CLI (`phc run`), `phc serve` isolate mode, and `phc serve` worker mode.
+
+### Workaround / Mitigation
+- Keep `phc.toml` at the repository root with explicit relative paths for `document_root`, `bootstrap`, and `sandbox.allowed_roots`.
+- Inside PHP entrypoints ([public/index.php](../public/index.php)), always anchor default filesystem paths (`stylesheets/`, `data/catalog.sqlite`, `src/autoload.php`) to `dirname(__DIR__)` rather than `getcwd()`.
+- Ensure every directory accessed at runtime (including `data/` for SQLite and `stylesheets/` for XSLT files) is listed in `[sandbox] allowed_roots`.
+
+---
+
+## 6. Environment Variable Allowlist & Sandbox Defaults
+
+**Files:** [phc.toml](../phc.toml), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh)
+
+### Observed PHC Behavior
+`phc serve` runs PHP code inside a deny-by-default sandbox:
+- Outbound network calls (including loopback `curl_exec()` to `127.0.0.1:8090` for `SaxonHttpDriver`) fail unless `sandbox.allow_network = true`.
+- File-backed SQLite databases (`PDO('sqlite:...')`) fail unless `sandbox.allow_file_databases = true` **and** the database directory is included in `sandbox.allowed_roots`.
+- Environment variables (`XAO_XSLT_SIDECAR_URL`, `XAO_STYLESHEET_ROOT`, `XAO_DB_PATH`, `XAO_DEBUG`) may be filtered or unset in sandboxed server environments unless explicitly propagated or defaulted.
+
+### Workaround / Mitigation
+1. Configure explicit sandbox permissions in [phc.toml](../phc.toml):
+   ```toml
+   [sandbox]
+   allowed_roots = ["public", "src", "stylesheets", "data", "tools/xslt-sidecar/fixtures"]
+   allow_network = true
+   allow_file_databases = true
+   ```
+2. In [public/index.php](../public/index.php), treat every `getenv('XAO_*')` call as optional and fall back to safe, deterministic defaults (`http://127.0.0.1:8090/transform`, `dirname(__DIR__) . '/stylesheets'`, `dirname(__DIR__) . '/data/catalog.sqlite'`, and `$debug = false` unless `XAO_DEBUG === '1'`).
+3. Keep `display_errors = "0"` in `[ini]` so internal paths or stack traces are never leaked in HTTP responses.
+
+---
+
+## Verification & Parity Tooling
+
+- **Static & unit parity:** [scripts/test.sh](../scripts/test.sh) runs `phc check --exclude docs .` followed by every `tests/*_test.php` under both `phc run` and `php` (8.4), failing on any stdout/stderr diff.
+- **Live server smoke tests:** [scripts/smoke-serve.sh](../scripts/smoke-serve.sh) boots `phc serve` in both `isolate` and `worker` modes against the XSLT 3.0 sidecar and verifies HTML, XML, SQLite-backed routes, CSRF-protected POSTs, `/_phc/health`, and worker-isolation invariants.

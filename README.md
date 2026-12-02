@@ -52,12 +52,15 @@ XAO-PHP is being modernized as a **PHC-native reference application** for the Ru
 
 ---
 
-## Development Workflow
+## Documentation & Development Workflow
 
+- [docs/api/README.md](docs/api/README.md) — Concise Markdown API reference for the PHP 8 `Xao\` framework and reference app.
+- [docs/phc-compatibility.md](docs/phc-compatibility.md) — PHC runtime compatibility findings, edge cases, and workarounds (`P00`–`P03`).
+- [docs/decisions/0001-phc-xee-xslt-extension.md](docs/decisions/0001-phc-xee-xslt-extension.md) — ADR for incorporating pure-Rust `xee-xslt` into PHC's `phc-ext` crate.
+- [docs/overhaul-audit.md](docs/overhaul-audit.md) — Technical and competitive viability audit informing the PHC-native direction.
 - [AGENTS.md](AGENTS.md) — Authoritative delivery workflow, verification standards, and conventions.
 - [ROADMAP.md](ROADMAP.md) — Milestones (`M0`–`M2`), phases (`P00`–`P04`), and workslice tracking.
 - [.progress/README.md](.progress/README.md) — Append-only session progress log (`dotProgress`).
-- [docs/overhaul-audit.md](docs/overhaul-audit.md) — Technical and competitive viability audit informing the PHC-native direction.
 
 ---
 
