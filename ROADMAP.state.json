@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-02T13:47:02Z",
+  "reconciled_at_utc": "2026-12-02T14:00:00Z",
   "roadmap_path": "ROADMAP.md",
   "roadmap_content_hash": "sha256:4c7b0f7dece9e49d26ca07d0c96913f6868566ef45ba67ddf30a8544de6d8234",
   "phases": {
@@ -538,10 +538,12 @@
           "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/27",
           "title": "[P05-S01] Implement PhcNativeXsltDriver wrapping PHC native XSLTProcessor (--features xsl3)",
           "dependencies": [],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-02T13:45:18Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-02T13:59:25Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/27#issuecomment-7347797714"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -553,10 +555,12 @@
           "dependencies": [
             "P05-S01"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-02T13:45:36Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-02T13:59:31Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/29#issuecomment-7347801436"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -566,10 +570,12 @@
           "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/28",
           "title": "[P05-S03] Upgrade DomDoc and tests for PHC P11 xee-xpath and xot namespace-aware DOM",
           "dependencies": [],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-02T13:45:22Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-02T13:59:28Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/28#issuecomment-7347799677"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -583,10 +589,12 @@
             "P05-S02",
             "P05-S03"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-02T13:45:56Z",
-          "evidence_links": [],
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-02T13:59:34Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/30#issuecomment-7347803092"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         },
@@ -603,8 +611,10 @@
           ],
           "state": "OPEN",
           "state_reason": null,
-          "updated_at": "2026-12-02T13:46:16Z",
-          "evidence_links": [],
+          "updated_at": "2026-12-02T13:59:36Z",
+          "evidence_links": [
+            "https://github.com/ndx-au/XAO-PHP/issues/31#issuecomment-7347804704"
+          ],
           "blocking_evidence_links": [],
           "flags": []
         }
