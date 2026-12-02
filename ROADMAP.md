@@ -103,6 +103,12 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
   - Document every PHC compatibility finding, edge case, or bug surfaced while building and running XAO-PHP (`docs/phc-compatibility.md`).
   - Write an architecture & extension design note (`docs/decisions/0001-phc-xee-xslt-extension.md`) specifying how NDX can incorporate pure-Rust **`xee-xslt`** into `../PHC/crates/phc-ext/` (`#![forbid(unsafe_code)]`) and wire `PhcNativeXsltDriver` into XAO-PHP as a drop-in replacement for `SaxonHttpDriver`.
   - Replace legacy 2003 phpDocumentor HTML (`docs/api/`) with concise Markdown documentation and wire GitHub Actions CI (`.github/workflows/ci.yml`) to run syntax/lint/unit checks.
+- **Workslices:**
+  - `P04-S01` — [Write PHC compatibility report (`docs/phc-compatibility.md`)](https://github.com/ndx-au/XAO-PHP/issues/22) *(deps: none)*
+  - `P04-S02` — [Author PHC `xee-xslt` extension ADR (`docs/decisions/0001-phc-xee-xslt-extension.md`)](https://github.com/ndx-au/XAO-PHP/issues/24) *(deps: `P04-S01`)*
+  - `P04-S03` — [Replace legacy 2003 phpDocumentor HTML (`docs/api/`) with concise Markdown API docs](https://github.com/ndx-au/XAO-PHP/issues/23) *(deps: none)*
+  - `P04-S04` — [Wire GitHub Actions CI (`.github/workflows/ci.yml`) on `ubuntu-latest` for PHP 8.4 syntax, lint, and unit checks](https://github.com/ndx-au/XAO-PHP/issues/25) *(deps: `P04-S01`, `P04-S02`, `P04-S03`)*
+  - `P04-S05` — [Independent `P04` phase-exit review and integrated gate verification](https://github.com/ndx-au/XAO-PHP/issues/26) *(deps: `P04-S01`, `P04-S02`, `P04-S03`, `P04-S04` — owns integrated exit gate & known-bad control)*
 - **Integrated exit gate:**
   - CI passes on `ubuntu-latest`, all documentation links resolve, and `docs/decisions/0001-phc-xee-xslt-extension.md` maps concrete `XsltDriverInterface` requirements to PHC's `phc-ext` conventions.
   - **Known-bad control:** Breaking a PHP 8.4 parity test or introducing a lint/syntax error must fail CI.

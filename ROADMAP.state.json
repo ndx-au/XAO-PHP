@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-01T23:57:33Z",
+  "reconciled_at_utc": "2026-12-02T00:00:10Z",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_content_hash": "sha256:5b35a697751b76cb669fef7e3ed9f37767a08d1e22f3c5f7e716e0ae8443120b",
+  "roadmap_content_hash": "sha256:6a4ae2265c5dc76d0eb07568a7dab3a492c71327e25caa516b2746828ae0f72f",
   "phases": {
     "P00": {
       "status": "completed",
@@ -417,12 +417,95 @@
       "flags": []
     },
     "P04": {
-      "status": "unplanned",
+      "status": "planned",
       "dependencies": [
         "P03"
       ],
-      "required_slices": [],
-      "slices": [],
+      "required_slices": [
+        "P04-S01",
+        "P04-S02",
+        "P04-S03",
+        "P04-S04",
+        "P04-S05"
+      ],
+      "slices": [
+        {
+          "id": "P04-S01",
+          "issue_number": 22,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/22",
+          "title": "[P04-S01] Write PHC compatibility report (docs/phc-compatibility.md)",
+          "dependencies": [],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:58:49Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P04-S02",
+          "issue_number": 24,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/24",
+          "title": "[P04-S02] Author PHC xee-xslt extension ADR (docs/decisions/0001-phc-xee-xslt-extension.md)",
+          "dependencies": [
+            "P04-S01"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:59:07Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P04-S03",
+          "issue_number": 23,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/23",
+          "title": "[P04-S03] Replace legacy 2003 phpDocumentor HTML (docs/api/) with concise Markdown API docs",
+          "dependencies": [],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:58:51Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P04-S04",
+          "issue_number": 25,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/25",
+          "title": "[P04-S04] Wire GitHub Actions CI (.github/workflows/ci.yml) on ubuntu-latest for PHP 8.4 syntax, lint, and unit checks",
+          "dependencies": [
+            "P04-S01",
+            "P04-S02",
+            "P04-S03"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:59:25Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        },
+        {
+          "id": "P04-S05",
+          "issue_number": 26,
+          "issue_url": "https://github.com/ndx-au/XAO-PHP/issues/26",
+          "title": "[P04-S05] Independent P04 phase-exit review and integrated gate verification",
+          "dependencies": [
+            "P04-S01",
+            "P04-S02",
+            "P04-S03",
+            "P04-S04"
+          ],
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T23:59:38Z",
+          "evidence_links": [],
+          "blocking_evidence_links": [],
+          "flags": []
+        }
+      ],
       "flags": []
     }
   }
