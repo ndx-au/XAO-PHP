@@ -116,6 +116,30 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ---
 
+## M3 — Native PHC XSLT 3.0 & CommonMark XML Aggregation (`P05`–`P06`)
+
+### `P05` — Native PHC `XSLTProcessor` (`PhcNativeXsltDriver`) & `xee-xpath`/`xot` DOM Upgrade *(Planned — ready for `$ndx-compose-workslices P05`)*
+- **Dependencies:** `P04` (completed) and `../PHC/` `P10` (`--features xsl3`) + `P11` (`xee-xpath`/`xot`, both completed in `ndx-au/PHC`).
+- **Scope:**
+  - Implement `Xao\Xslt\PhcNativeXsltDriver` wrapping PHC's native in-process `XSLTProcessor` (`--features xsl3`, `xee-xslt`/`xot`) with parameter passing (`setParameter`), stylesheet-root containment, and structured `XsltTransformException` error handling.
+  - Auto-select `PhcNativeXsltDriver` as the default zero-sidecar driver when `extension_loaded('xsl')` is true (keeping `SaxonHttpDriver` and `ClientSideXslDriver` as fallbacks, so `phc serve` runs the full XSLT 3.0 reference app with zero external sidecar).
+  - Upgrade `DomDoc` and tests to leverage PHC's `P11` `xee-xpath` (`DOMXPath::query()`/`evaluate()`, `registerNamespace()`, predicates) and `xot` namespace-aware DOM (`createElementNS`, `getElementsByTagNameNS`, `importNode`, `C14N`), updating `docs/phc-compatibility.md` and marking `docs/decisions/0001-phc-xee-xslt-extension.md` as Implemented.
+- **Integrated exit gate:**
+  - `./scripts/test.sh` and `./scripts/smoke-serve.sh` pass against `phc` built with `--features xsl3` with **no** `xslt-sidecar` running, exercising real XSLT 3.0 transformations, parameters, and namespace-aware `DOMXPath` in both `isolate` and `worker` modes.
+  - **Known-bad control:** A stylesheet attempting path traversal (`../../etc/passwd`) or `xsl:include`/`document()` outside the PHC document-root sandbox must fail closed with zero host file leakage; passing an invalid XPath or malformed stylesheet must raise a structured XAO exception.
+
+### `P06` — CommonMark XML 1.0 Markdown Aggregation (`MarkdownToXml` & Reference App) *(Planned)*
+- **Dependencies:** `P05` and `../PHC/` `P12` (`--features markdown-xml`, `phc_markdown_to_xml()` / `phc_markdown_to_dom()`).
+- **Scope:**
+  - Implement `Xao\MarkdownToXml` and `DomDoc::ndConsumeMarkdown()` / `ndConsumeMarkdownFile()` backed by PHC's native `--features markdown-xml` (`comrak` CommonMark XML 1.0 `http://commonmark.org/xml/1.0`, GFM options, `front_matter_delimiter`, safe `unsafe_html = false` default, and `realpath()` base-dir containment).
+  - Extend the XAO-PHP reference application to aggregate **Markdown articles** (CommonMark XML 1.0) alongside **SQLite `PDO` catalog data** (`DbToXml`) into a single `AppDoc` XML conglomeration document transformed in-process by PHC's native `XSLTProcessor` (`--features xsl3,markdown-xml`).
+  - Add unit tests, XSLT 3.0 CommonMark rendering templates, and end-to-end `scripts/smoke-serve.sh` coverage for Markdown-aggregated routes.
+- **Integrated exit gate:**
+  - `phc` built with `--features xsl3,markdown-xml` passes all unit and `phc serve` (`isolate` + `worker`) smoke tests, rendering aggregated Markdown + SQLite XML conglomeration documents through native `XSLTProcessor` with zero sidecar and zero Composer dependencies.
+  - **Known-bad control:** Raw `<script>` HTML inside Markdown when `unsafe_html = false` must be stripped/escaped (never rendered raw in transformed HTML), and Markdown file path traversal (`../../etc/passwd`) must fail closed.
+
+---
+
 ## Working convention
 
 At phase entry, run `$ndx-compose-workslices Pxx` to create issue-backed `Pxx-Snn` workslices, map them into this file, and refresh `ROADMAP.state.json`. Record every meaningful session in [.progress/](.progress/).
