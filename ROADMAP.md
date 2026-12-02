@@ -118,7 +118,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ## M3 — Native PHC XSLT 3.0 & CommonMark XML Aggregation (`P05`–`P06`)
 
-### `P05` — Native PHC `XSLTProcessor` (`PhcNativeXsltDriver`) & `xee-xpath`/`xot` DOM Upgrade *(Active)*
+### `P05` — Native PHC `XSLTProcessor` (`PhcNativeXsltDriver`) & `xee-xpath`/`xot` DOM Upgrade *(Completed)*
 - **Dependencies:** `P04` (completed) and `../PHC/` `P10` (`--features xsl3`) + `P11` (`xee-xpath`/`xot`, both completed in `ndx-au/PHC`).
 - **Scope:**
   - Implement `Xao\Xslt\PhcNativeXsltDriver` wrapping PHC's native in-process `XSLTProcessor` (`--features xsl3`, `xee-xslt`/`xot`) with parameter passing (`setParameter`), stylesheet-root containment, and structured `XsltTransformException` error handling.

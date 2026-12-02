@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/XAO-PHP",
-  "reconciled_at_utc": "2026-12-02T14:00:00Z",
+  "reconciled_at_utc": "2026-12-02T14:04:42Z",
   "roadmap_path": "ROADMAP.md",
   "roadmap_content_hash": "sha256:4c7b0f7dece9e49d26ca07d0c96913f6868566ef45ba67ddf30a8544de6d8234",
   "phases": {
@@ -520,7 +520,7 @@
       "flags": []
     },
     "P05": {
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "P04"
       ],
@@ -609,17 +609,19 @@
             "P05-S03",
             "P05-S04"
           ],
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-02T13:59:36Z",
+          "state": "CLOSED",
+          "state_reason": "completed",
+          "updated_at": "2026-12-02T14:04:06Z",
           "evidence_links": [
             "https://github.com/ndx-au/XAO-PHP/issues/31#issuecomment-7347804704"
           ],
           "blocking_evidence_links": [],
-          "flags": []
+          "flags": [],
+          "evidence_url": "https://github.com/ndx-au/XAO-PHP/issues/31#issuecomment-7347928808"
         }
       ],
       "flags": []
     }
-  }
+  },
+  "roadmap_sha256": "f553ec23d41112ea65255220f80f134f8994b84cee8f28ec044c2b95fee4dc51"
 }
