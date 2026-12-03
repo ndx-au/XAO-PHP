@@ -2,15 +2,15 @@
 
 Plan **what** to build and **done when**. Record session history in [.progress/](.progress/) ([spec](.progress/README.md)). Machine-readable phase and slice state will be tracked in `ROADMAP.state.json` once `P00` workslices are composed.
 
-**Project:** Xao (XML Application Objects, pronounced "Zow") — a zero-dependency, XML/XSLT 3.0 application framework in modern PHP 8 (`DOMDocument`, `DOMXPath`, `PDO`, `curl_exec`), built to run natively on the Rust-based [PHC](../PHC/) application server (`phc serve`, isolate and worker modes) as a reference PHP application. Repository: [ndx-au/Xao](https://github.com/ndx-au/Xao).
+**Project:** Xao (XML Application Objects, pronounced "Zow") — a zero-dependency, XML/XSLT 3.0 application framework in modern PHP 8 (`DOMDocument`, `DOMXPath`, `PDO`, `curl_exec`), built to run natively on the Rust-based [PHC](../PHC/) application server (`phc serve`, isolate and worker modes) as a reference PHP application. Homepage: [xao.ndx.au](https://xao.ndx.au) · Repository: [ndx-au/Xao](https://github.com/ndx-au/Xao) · Target release: **`v1.0.0`**.
 
-**Direction & audit traceability:** Informed by [docs/overhaul-audit.md](docs/overhaul-audit.md) (`7e6daa7`, verdict: `Pivot / Narrow Scope`). Preserves Xao's core XML Application Object (`AppDoc` → `DomDoc` → `DbToXml`) and server-side XSLT 3.0 presentation layer via a pluggable `Transformer` driver (`SaxonHttpDriver` over loopback `curl_exec()` today; designed to swap cleanly to a native pure-Rust `xee-xslt` extension in `../PHC/` when NDX incorporates it).
+**Direction & audit traceability:** Informed by [docs/overhaul-audit.md](docs/overhaul-audit.md) (`7e6daa7`, verdict: `Pivot / Narrow Scope`). Preserves Xao's core XML Application Object (`AppDoc` → `DomDoc` → `DbToXml`) and server-side XSLT 3.0 presentation layer via a pluggable `Transformer` driver (`PhcNativeXsltDriver` backed by PHC's default-on `xsl3` pure-Rust `xee-xslt` extension as the primary zero-sidecar path; `SaxonHttpDriver` for distributed/topological HTTP XSLT strategies; `ClientSideXslDriver` as fallback), plus Markdown content aggregation via PHC's default-on `markdown-xml` (`comrak` CommonMark XML 1.0) extension.
 
 **Hard invariants (non-negotiable across all phases):**
 - **PHC-first runtime:** Every framework class, test, and reference app entrypoint must pass `phc check` with zero unavailable symbols and execute cleanly under `phc run` / `phc serve` (both `isolate` and `worker` modes).
-- **Zero Composer runtime dependencies:** Core framework (`src/`) uses only PHP 8 standard library features implemented natively by PHC (`DOMDocument`, `DOMXPath`, `PDO`, `curl_exec`, sessions).
-- **XSLT 3.0 preserved:** Server-side XSL 3.0 transformation remains a first-class capability behind a clean `XsltDriverInterface` (`SaxonHttpDriver` now; `ClientSideXslDriver` fallback; future `PhcNativeXsltDriver` for `xee-xslt` in PHC).
-- **Secure by default:** Strict `realpath()` / slug allowlist containment for XML/XSL files, no unauthenticated `?xao:XML`/`?xao:Text` debug dumps in production mode, and `phc.toml` sandbox compatibility.
+- **Zero Composer runtime dependencies:** Core framework (`src/`) uses only PHP 8 standard library features implemented natively by PHC (`DOMDocument`, `DOMXPath`, `PDO`, `curl_exec`, sessions) and PHC's default-on `xsl3` and `markdown-xml` extensions.
+- **XSLT 3.0 preserved:** Server-side XSL 3.0 transformation remains a first-class capability behind `XsltDriverInterface` (`PhcNativeXsltDriver` default in-process; `SaxonHttpDriver` for HTTP/distributed strategies; `ClientSideXslDriver` fallback).
+- **Secure by default:** Strict `realpath()` / slug allowlist containment for XML/XSL files, no unauthenticated `?xao:XML`/`?xao:Text` debug dumps in production mode, and `phc.toml` sandbox defaults (`allow_network = false`).
 
 **Explicit exclusions:**
 - Backwards compatibility with PHP 4 `domxml`, Sablotron `xslt_*`, or PEAR `DB`.
@@ -119,10 +119,10 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 ## M3 — Native PHC XSLT 3.0 & CommonMark XML Aggregation (`P05`–`P06`)
 
 ### `P05` — Native PHC `XSLTProcessor` (`PhcNativeXsltDriver`) & `xee-xpath`/`xot` DOM Upgrade *(Completed)*
-- **Dependencies:** `P04` (completed) and `../PHC/` `P10` (`--features xsl3`) + `P11` (`xee-xpath`/`xot`, both completed in `ndx-au/PHC`).
+- **Dependencies:** `P04` (completed) and `../PHC/` `P10` (`xsl3`, now enabled in PHC's default build) + `P11` (`xee-xpath`/`xot`, both completed in `ndx-au/PHC`).
 - **Scope:**
-  - Implement `Xao\Xslt\PhcNativeXsltDriver` wrapping PHC's native in-process `XSLTProcessor` (`--features xsl3`, `xee-xslt`/`xot`) with parameter passing (`setParameter`), stylesheet-root containment, and structured `XsltTransformException` error handling.
-  - Auto-select `PhcNativeXsltDriver` as the default zero-sidecar driver when `extension_loaded('xsl')` is true (keeping `SaxonHttpDriver` and `ClientSideXslDriver` as fallbacks, so `phc serve` runs the full XSLT 3.0 reference app with zero external sidecar).
+  - Implement `Xao\Xslt\PhcNativeXsltDriver` wrapping PHC's native in-process `XSLTProcessor` (default-on `xsl3`, `xee-xslt`/`xot`; disableable only via `--no-default-features`) with parameter passing (`setParameter`), stylesheet-root containment, and structured `XsltTransformException` error handling.
+  - Auto-select `PhcNativeXsltDriver` as the default zero-sidecar driver when `extension_loaded('xsl')` is true (keeping `SaxonHttpDriver` for HTTP/distributed strategies and `ClientSideXslDriver` as fallback, so `phc serve` runs the full XSLT 3.0 reference app with zero external sidecar and `allow_network = false`).
   - Upgrade `DomDoc` and tests to leverage PHC's `P11` `xee-xpath` (`DOMXPath::query()`/`evaluate()`, `registerNamespace()`, predicates) and `xot` namespace-aware DOM (`createElementNS`, `getElementsByTagNameNS`, `importNode`, `C14N`), updating `docs/phc-compatibility.md` and marking `docs/decisions/0001-phc-xee-xslt-extension.md` as Implemented.
 - **Workslices:**
   - `P05-S01` — [Implement PhcNativeXsltDriver wrapping PHC native XSLTProcessor (--features xsl3)](https://github.com/ndx-au/Xao/issues/27) *(deps: none)*
@@ -131,17 +131,17 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
   - `P05-S04` — [Update docs/phc-compatibility.md and mark ADR 0001 as Implemented](https://github.com/ndx-au/Xao/issues/30) *(deps: `P05-S01`, `P05-S02`, `P05-S03`)*
   - `P05-S05` — [Independent P05 phase-exit review and integrated gate verification](https://github.com/ndx-au/Xao/issues/31) *(deps: `P05-S01`, `P05-S02`, `P05-S03`, `P05-S04` — owns integrated exit gate & known-bad control)*
 - **Integrated exit gate:**
-  - `./scripts/test.sh` and `./scripts/smoke-serve.sh` pass against `phc` built with `--features xsl3` with **no** `xslt-sidecar` running, exercising real XSLT 3.0 transformations, parameters, and namespace-aware `DOMXPath` in both `isolate` and `worker` modes.
+  - `./scripts/test.sh` and `./scripts/smoke-serve.sh` pass against default-build `phc` (`xsl3` enabled) with **no** `xslt-sidecar` running and `allow_network = false`, exercising real XSLT 3.0 transformations, parameters, and namespace-aware `DOMXPath` in both `isolate` and `worker` modes.
   - **Known-bad control:** A stylesheet attempting path traversal (`../../etc/passwd`) or `xsl:include`/`document()` outside the PHC document-root sandbox must fail closed with zero host file leakage; passing an invalid XPath or malformed stylesheet must raise a structured Xao exception.
 
-### `P06` — CommonMark XML 1.0 Markdown Aggregation (`MarkdownToXml` & Reference App) *(Planned)*
-- **Dependencies:** `P05` and `../PHC/` `P12` (`--features markdown-xml`, `phc_markdown_to_xml()` / `phc_markdown_to_dom()`).
+### `P06` — CommonMark XML 1.0 Markdown Aggregation & `v1.0.0` Readiness *(Planned)*
+- **Dependencies:** `P05` and `../PHC/` `P12` (`markdown-xml`, enabled in PHC's default build alongside `xsl3`: `phc_markdown_to_xml()` / `phc_markdown_to_dom()`).
 - **Scope:**
-  - Implement `Xao\MarkdownToXml` and `DomDoc::ndConsumeMarkdown()` / `ndConsumeMarkdownFile()` backed by PHC's native `--features markdown-xml` (`comrak` CommonMark XML 1.0 `http://commonmark.org/xml/1.0`, GFM options, `front_matter_delimiter`, safe `unsafe_html = false` default, and `realpath()` base-dir containment).
-  - Extend the Xao reference application to aggregate **Markdown articles** (CommonMark XML 1.0) alongside **SQLite `PDO` catalog data** (`DbToXml`) into a single `AppDoc` XML conglomeration document transformed in-process by PHC's native `XSLTProcessor` (`--features xsl3,markdown-xml`).
-  - Add unit tests, XSLT 3.0 CommonMark rendering templates, and end-to-end `scripts/smoke-serve.sh` coverage for Markdown-aggregated routes.
+  - Implement `Xao\MarkdownToXml` and `DomDoc::ndConsumeMarkdown()` / `ndConsumeMarkdownFile()` backed by PHC's default-on `markdown-xml` extension (`comrak` CommonMark XML 1.0 `http://commonmark.org/xml/1.0`, GFM options, `front_matter_delimiter`, safe `unsafe_html = false` default, and `realpath()` base-dir containment).
+  - Extend the Xao reference application to aggregate **Markdown articles** (CommonMark XML 1.0) alongside **SQLite `PDO` catalog data** (`DbToXml`) into a single `AppDoc` XML conglomeration document transformed in-process by PHC's native `XSLTProcessor` (default PHC build: `xsl3` + `markdown-xml`).
+  - Add unit tests, XSLT 3.0 CommonMark rendering templates, and end-to-end `scripts/smoke-serve.sh` coverage for Markdown-aggregated routes, preparing Xao for the **`v1.0.0`** release and **[xao.ndx.au](https://xao.ndx.au)**.
 - **Integrated exit gate:**
-  - `phc` built with `--features xsl3,markdown-xml` passes all unit and `phc serve` (`isolate` + `worker`) smoke tests, rendering aggregated Markdown + SQLite XML conglomeration documents through native `XSLTProcessor` with zero sidecar and zero Composer dependencies.
+  - Default-build `phc` (`xsl3` + `markdown-xml` enabled) passes all unit and `phc serve` (`isolate` + `worker`) smoke tests with `allow_network = false`, rendering aggregated Markdown + SQLite XML conglomeration documents through native `XSLTProcessor` with zero sidecar and zero Composer dependencies.
   - **Known-bad control:** Raw `<script>` HTML inside Markdown when `unsafe_html = false` must be stripped/escaped (never rendered raw in transformed HTML), and Markdown file path traversal (`../../etc/passwd`) must fail closed.
 
 ---

@@ -72,8 +72,8 @@ foreach ($files as $file) {
             continue;
         }
 
-        // Explicit cross-repository sibling reference (../PHC/) is outside this repo checkout in CI
-        if ($pathOnly === '../PHC' || str_starts_with($pathOnly, '../PHC/')) {
+        // Explicit cross-repository sibling reference (../PHC/, ../../PHC/, etc.) is outside this repo checkout in CI
+        if (preg_match('#^(?:\.\./)+PHC(?:/|$)#', $pathOnly) === 1) {
             continue;
         }
 

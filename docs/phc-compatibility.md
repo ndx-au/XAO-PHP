@@ -1,6 +1,6 @@
 # PHC Compatibility Report
 
-This report documents every runtime behavior, edge case, and workaround discovered while building, testing, and serving **Xao** on the Rust-based **PHC** application server (`phc check`, `phc run`, `phc serve` in both `isolate` and `worker` modes) across phases `P00`–`P03`, compared against PHP 8.4.
+This report documents every runtime behavior, edge case, and workaround discovered while building, testing, and serving **Xao** on the Rust-based **PHC** application server (`phc check`, `phc run`, `phc serve` in both `isolate` and `worker` modes) across phases `P00`–`P05`, compared against PHP 8.4.
 
 It serves two audiences:
 - **Xao contributors**, who must keep `src/`, `public/`, and `tests/` 100% compatible with both PHC and PHP 8.4 (`scripts/test.sh` enforces identical stdout/stderr parity).
@@ -18,7 +18,8 @@ It serves two audiences:
 | 4 | `LIBXML_NONET` constant / XXE hardening | Medium | [src/DomDoc.php](../src/DomDoc.php), [src/DomFactory.php](../src/DomFactory.php) | Defense-in-depth in place |
 | 5 | `phc.toml` relative path resolution | Medium | [phc.toml](../phc.toml), [public/index.php](../public/index.php) | Workaround in place |
 | 6 | Environment variable allowlist & sandbox defaults | Medium | [phc.toml](../phc.toml), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh) | Documented & configured |
-| 7 | Native in-process XSLT 3.0 (`XSLTProcessor`, `--features xsl3`) | High | [src/Xslt/PhcNativeXsltDriver.php](../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/Transformer.php](../src/Xslt/Transformer.php) | Implemented in PHC `P10` & Xao `P05` |
+| 7 | Native in-process XSLT 3.0 (`XSLTProcessor`, default-on `xsl3`) | High | [src/Xslt/PhcNativeXsltDriver.php](../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/Transformer.php](../src/Xslt/Transformer.php) | Implemented in PHC `P10` (default build) & Xao `P05` |
+| 8 | CommonMark XML 1.0 (`phc_markdown_to_xml()`, default-on `markdown-xml`) | Medium | [ROADMAP.md](../ROADMAP.md) (`P06`), [PHC Extensions Manual](../../PHC/docs/manual/04-extensions.md) | Enabled in PHC default build; Xao `P06` planned |
 
 ---
 
@@ -124,37 +125,39 @@ In `phc.toml`, paths such as `document_root = "public"`, `bootstrap = "src/autol
 
 ### Observed PHC Behavior
 `phc serve` runs PHP code inside a deny-by-default sandbox:
-- Outbound network calls (including loopback `curl_exec()` to `127.0.0.1:8090` for `SaxonHttpDriver`) fail unless `sandbox.allow_network = true`.
+- `phc.toml` sets `allow_network = false` by default because Xao's primary XSLT 3.0 driver (`PhcNativeXsltDriver`) runs in-process.
+- Outbound network calls (such as `SaxonHttpDriver` over `curl_exec()` to a local or remote HTTP XSLT 3.0 service, or fetching remote feeds/APIs) require `sandbox.allow_network = true`.
 - File-backed SQLite databases (`PDO('sqlite:...')`) fail unless `sandbox.allow_file_databases = true` **and** the database directory is included in `sandbox.allowed_roots`.
-- Environment variables (`XAO_XSLT_SIDECAR_URL`, `XAO_STYLESHEET_ROOT`, `XAO_DB_PATH`, `XAO_DEBUG`) may be filtered or unset in sandboxed server environments unless explicitly propagated or defaulted.
+- Environment variables (`XAO_XSLT_DRIVER`, `XAO_XSLT_SIDECAR_URL`, `XAO_STYLESHEET_ROOT`, `XAO_DB_PATH`, `XAO_DEBUG`) may be filtered or unset in sandboxed server environments unless explicitly propagated or defaulted.
 
 ### Workaround / Mitigation
-1. Configure explicit sandbox permissions in [phc.toml](../phc.toml):
+1. Configure explicit sandbox defaults in [phc.toml](../phc.toml) (keeping `allow_network = false` unless using `SaxonHttpDriver` or remote HTTP feeds):
    ```toml
    [sandbox]
    allowed_roots = ["public", "src", "stylesheets", "data", "tools/xslt-sidecar/fixtures"]
-   allow_network = true
+   allow_network = false
    allow_file_databases = true
    ```
-2. In [public/index.php](../public/index.php), treat every `getenv('XAO_*')` call as optional and fall back to safe, deterministic defaults (`http://127.0.0.1:8090/transform`, `dirname(__DIR__) . '/stylesheets'`, `dirname(__DIR__) . '/data/catalog.sqlite'`, and `$debug = false` unless `XAO_DEBUG === '1'`).
+2. In [public/index.php](../public/index.php), treat every `getenv('XAO_*')` call as optional and fall back to safe, deterministic defaults (`dirname(__DIR__) . '/stylesheets'`, `dirname(__DIR__) . '/data/catalog.sqlite'`, `http://127.0.0.1:8090/transform` when `SaxonHttpDriver` is selected, and `$debug = false` unless `XAO_DEBUG === '1'`).
 3. Keep `display_errors = "0"` in `[ini]` so internal paths or stack traces are never leaked in HTTP responses.
 
 ---
 
-## 7. Native In-Process XSLT 3.0 (`XSLTProcessor`, `--features xsl3`)
+## 7. Native In-Process XSLT 3.0 (`xsl3`) & CommonMark XML 1.0 (`markdown-xml`)
 
-**Files:** [src/Xslt/PhcNativeXsltDriver.php](../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/Transformer.php](../src/Xslt/Transformer.php), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh)
+**Files:** [src/Xslt/PhcNativeXsltDriver.php](../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/Transformer.php](../src/Xslt/Transformer.php), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh), [PHC Extensions Manual](../../PHC/docs/manual/04-extensions.md)
 
-### PHC `P10` & `P11` Capabilities
-With PHC `P10` (`--features xsl3`, pure-Rust `xee-xslt`) and `P11` (`xee-xpath` + `xot` namespace-aware DOM):
-- `extension_loaded('xsl')` is `true` and `XSLTProcessor` executes XSLT 3.0 stylesheets (`expand-text="yes"`, `xsl:param`, `xsl:mode`) in-process with zero external sidecar.
+### PHC Default-On Extensions (`xsl3`, `markdown-xml`, `xee-xpath`/`xot`)
+Both `xsl3` (`XSLTProcessor`, pure-Rust `xee-xslt`/`xot`) and `markdown-xml` (`phc_markdown_to_xml()` / `phc_markdown_to_dom()`, CommonMark XML 1.0 via `comrak`) are enabled in **PHC's default build** (`default = ["xsl3", "markdown-xml"]`; disabled only when built with `--no-default-features`), alongside upgraded `xee-xpath`/`xot` XML DOM:
+- `extension_loaded('xsl')` is `true` by default and `XSLTProcessor` executes XSLT 3.0 stylesheets (`expand-text="yes"`, `xsl:param`, `xsl:mode`) in-process with zero external sidecar and `allow_network = false`.
 - `DomDoc` leverages native `createElementNS()`, `getElementsByTagNameNS()`, `importNode()`, `C14N()`, and `DOMXPath::query()` / `evaluate()` / `registerNamespace()` with full PHP 8.4 parity.
-- `Transformer::createDefault()` and `public/index.php` auto-select `PhcNativeXsltDriver` whenever `extension_loaded('xsl')` is true, falling back to `SaxonHttpDriver` or `ClientSideXslDriver` when needed.
-- `scripts/smoke-serve.sh` automatically runs in zero-sidecar mode against `phc` built with `--features xsl3` in both `isolate` and `worker` modes.
+- `Transformer::createDefault()` and [public/index.php](../public/index.php) auto-select `PhcNativeXsltDriver` whenever `extension_loaded('xsl')` is true (overrideable via `$forcedDriver` or `XAO_XSLT_DRIVER`), keeping `SaxonHttpDriver` for distributed/topological HTTP XSLT strategies and `ClientSideXslDriver` as fallback.
+- `phc_markdown_to_xml()` and `phc_markdown_to_dom()` emit CommonMark XML 1.0 (`http://commonmark.org/xml/1.0`) with safe `unsafe_html = false` defaults, ready for `Xao\MarkdownToXml` aggregation in `P06`.
+- [scripts/smoke-serve.sh](../scripts/smoke-serve.sh) runs in zero-sidecar mode (`allow_network = false`) by default when `extension_loaded('xsl')` is true across both `isolate` and `worker` modes, falling back to the local XSLT sidecar only when `XAO_SMOKE_USE_SIDECAR=1` or when `xsl` is unavailable.
 
 ---
 
 ## Verification & Parity Tooling
 
 - **Static & unit parity:** [scripts/test.sh](../scripts/test.sh) runs `phc check --exclude docs .` followed by every `tests/*_test.php` under both `phc run` and `php` (8.4), failing on any stdout/stderr diff.
-- **Live server smoke tests:** [scripts/smoke-serve.sh](../scripts/smoke-serve.sh) boots `phc serve` in both `isolate` and `worker` modes against the XSLT 3.0 sidecar and verifies HTML, XML, SQLite-backed routes, CSRF-protected POSTs, `/_phc/health`, and worker-isolation invariants.
+- **Live server smoke tests:** [scripts/smoke-serve.sh](../scripts/smoke-serve.sh) boots `phc serve` in both `isolate` and `worker` modes (zero-sidecar with `allow_network = false` by default when `xsl` is loaded, or sidecar fallback when `XAO_SMOKE_USE_SIDECAR=1` / `xsl` unavailable) and verifies HTML, XML, SQLite-backed routes, CSRF-protected POSTs, `/_phc/health`, and worker-isolation invariants.

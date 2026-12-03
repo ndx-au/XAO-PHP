@@ -58,7 +58,7 @@ assert_no_php_warnings() {
 USE_SIDECAR="${XAO_SMOKE_USE_SIDECAR:-0}"
 if [[ "$USE_SIDECAR" != "1" ]]; then
     if "$PHC" run -r 'exit(extension_loaded("xsl") ? 0 : 1);' >/dev/null 2>&1; then
-        echo "==> Native PHC XSLTProcessor (--features xsl3) detected: running in ZERO-SIDECAR mode"
+        echo "==> Native PHC XSLTProcessor (xsl3, default build) detected: running in ZERO-SIDECAR mode"
     else
         echo "==> Native PHC XSLTProcessor not enabled: falling back to loopback XSLT 3.0 sidecar"
         USE_SIDECAR="1"
@@ -92,10 +92,18 @@ run_mode_suite() {
         worker_count=1
     fi
 
-    sed -e "s/127\.0\.0\.1:8080/127.0.0.1:${HTTP_PORT}/" \
-        -e "s/mode = \"isolate\"/mode = \"${mode}\"/" \
-        -e "s/workers = [0-9]\+/workers = ${worker_count}/" \
-        "$ROOT_DIR/phc.toml" > "$TMP_TOML"
+    if [[ "$USE_SIDECAR" == "1" ]]; then
+        sed -e "s/127\.0\.0\.1:8080/127.0.0.1:${HTTP_PORT}/" \
+            -e "s/mode = \"isolate\"/mode = \"${mode}\"/" \
+            -e "s/workers = [0-9]\+/workers = ${worker_count}/" \
+            -e "s/allow_network = false/allow_network = true/" \
+            "$ROOT_DIR/phc.toml" > "$TMP_TOML"
+    else
+        sed -e "s/127\.0\.0\.1:8080/127.0.0.1:${HTTP_PORT}/" \
+            -e "s/mode = \"isolate\"/mode = \"${mode}\"/" \
+            -e "s/workers = [0-9]\+/workers = ${worker_count}/" \
+            "$ROOT_DIR/phc.toml" > "$TMP_TOML"
+    fi
 
     "$PHC" serve "$TMP_TOML" >"$TMP_DIR/phc-${mode}.log" 2>&1 &
     PHC_PID=$!

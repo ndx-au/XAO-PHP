@@ -75,11 +75,15 @@ Stateless, worker-mode-safe front controller for XML conglomeration and XSLT 3.0
 ### `Xao\Runtime`
 Source: [src/Runtime.php](../../src/Runtime.php)
 
-- `static health(): array` — returns runtime health metadata (PHP version, SAPI, PHC/status markers).
+- `VERSION` (`'1.0.0-dev'`, targeting `v1.0.0`)
+- `NAME` (`'Xao'`)
+- `static health(): array` — returns runtime health metadata (`framework`, `version`, `status`).
 
 ---
 
-## XSLT 3.0 Layer (`Xao\Xslt\`)
+## XSLT 3.0 Layer (`Xao\Xslt\`) & PHC Extensions
+
+Default PHC builds include `xsl3` (`XSLTProcessor` via `xee-xslt`/`xot`) and `markdown-xml` (`phc_markdown_to_xml()`, `phc_markdown_to_dom()`, CommonMark XML 1.0 via `comrak`). See [PHC Extensions Manual](../../../PHC/docs/manual/04-extensions.md).
 
 ### `Xao\Xslt\XsltDriverInterface`
 Source: [src/Xslt/XsltDriverInterface.php](../../src/Xslt/XsltDriverInterface.php)
@@ -99,15 +103,27 @@ Source: [src/Xslt/Transformer.php](../../src/Xslt/Transformer.php)
 Enforces stylesheet-root `realpath()` containment and delegates transformation to the configured driver.
 
 - `__construct(XsltDriverInterface $driver, string $stylesheetRoot)`
+- `static createDefault(string $stylesheetRoot, ?string $sidecarUrl = null, ?string $forcedDriver = null): self` — auto-selects the driver in order: explicit override (`$forcedDriver` or `XAO_XSLT_DRIVER`: `'native'` | `'saxon'` | `'client'`), `PhcNativeXsltDriver` when `extension_loaded('xsl')` is true, `SaxonHttpDriver` when `$sidecarUrl` is provided, or `ClientSideXslDriver` fallback.
 - `getDriver(): XsltDriverInterface`
 - `getStylesheetRoot(): string`
 - `resolveStylesheet(string $stylesheetPath): string`
 - `transform(DomDoc|string $source, string $stylesheetPath, array $params = []): string`
 
+### `Xao\Xslt\PhcNativeXsltDriver` (implements `XsltDriverInterface`)
+Source: [src/Xslt/PhcNativeXsltDriver.php](../../src/Xslt/PhcNativeXsltDriver.php)
+
+Primary in-process, zero-sidecar driver backed by PHC's default-on `xsl3` extension (`XSLTProcessor`, pure-Rust `xee-xslt`/`xot`) or PHP's `ext-xsl`. Enforces `realpath()` stylesheet-root containment, rejects `<!DOCTYPE`/`<!ENTITY`, binds scalar `xsl:param` values, and wraps errors in `XsltTransformException`.
+
+- `__construct(string $stylesheetRoot)`
+- `static isAvailable(): bool`
+- `getStylesheetRoot(): string`
+- `resolveStylesheet(string $stylesheetPath): string`
+- `transform(string $xml, string $stylesheetPath, array $params = []): string`
+
 ### `Xao\Xslt\SaxonHttpDriver` (implements `XsltDriverInterface`)
 Source: [src/Xslt/SaxonHttpDriver.php](../../src/Xslt/SaxonHttpDriver.php)
 
-Calls the local loopback XSLT 3.0 sidecar ([tools/xslt-sidecar/server.py](../../tools/xslt-sidecar/server.py)) over PHC-native `curl_exec()`.
+HTTP driver for distributed/topological XSLT 3.0 strategies or a local loopback sidecar ([tools/xslt-sidecar/server.py](../../tools/xslt-sidecar/server.py)) over PHC-native `curl_exec()` (requires `sandbox.allow_network = true` in `phc.toml`).
 
 - `__construct(string $endpointUrl = 'http://127.0.0.1:8090/transform', int $timeoutSeconds = 5)`
 - `getEndpointUrl(): string`
@@ -146,6 +162,7 @@ All exceptions extend `Xao\Exceptions\XaoException` (which extends `RuntimeExcep
 - `Xao\Exceptions\XmlParseException` ([src/Exceptions/XmlParseException.php](../../src/Exceptions/XmlParseException.php))
 - `Xao\Exceptions\DbToXmlException` ([src/Exceptions/DbToXmlException.php](../../src/Exceptions/DbToXmlException.php))
 - `Xao\Exceptions\TransformException` ([src/Exceptions/TransformException.php](../../src/Exceptions/TransformException.php)) — adds `getHttpStatus(): int`
+- `Xao\Exceptions\XsltTransformException` ([src/Exceptions/XsltTransformException.php](../../src/Exceptions/XsltTransformException.php)) — extends `TransformException` for native/driver XSLT errors
 - `Xao\Exceptions\InvalidSlugException` ([src/Exceptions/InvalidSlugException.php](../../src/Exceptions/InvalidSlugException.php)) — adds `getHttpStatus(): int`
 
 ---
@@ -170,12 +187,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/src/autoload.php';
 
 use Xao\DomDoc;
-use Xao\Xslt\ClientSideXslDriver;
 use Xao\Xslt\Transformer;
 
 $doc = new DomDoc('catalog');
 $doc->ndAppendToRoot('item', 'Xao', ['slug' => 'xao']);
 
-$transformer = new Transformer(new ClientSideXslDriver('/stylesheets/'), __DIR__ . '/stylesheets');
+$transformer = Transformer::createDefault(__DIR__ . '/stylesheets');
 echo $transformer->transform($doc, 'catalog.xsl');
 ```

@@ -8,7 +8,8 @@ queue = 16
 
 [sandbox]
 allowed_roots = ["public", "src", "stylesheets", "data", "tools/xslt-sidecar/fixtures"]
-allow_network = true
+# Enable allow_network = true only when using SaxonHttpDriver or fetching remote feeds/APIs.
+allow_network = false
 allow_file_databases = true
 
 [worker]
