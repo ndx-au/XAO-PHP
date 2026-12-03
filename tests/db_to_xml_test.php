@@ -19,7 +19,7 @@ function assert_true(bool $condition, string $message): void
 $pdo = new PDO('sqlite::memory:');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pdo->exec('CREATE TABLE articles (id INTEGER PRIMARY KEY, title TEXT NOT NULL, summary TEXT)');
-$pdo->exec("INSERT INTO articles (id, title, summary) VALUES (1, 'XAO & PHC', 'Zero-dep <XML>')");
+$pdo->exec("INSERT INTO articles (id, title, summary) VALUES (1, 'Xao & PHC', 'Zero-dep <XML>')");
 $pdo->exec("INSERT INTO articles (id, title, summary) VALUES (2, 'Second', NULL)");
 
 $converter = new DbToXml();
@@ -35,13 +35,13 @@ $doc = $converter->fromQuery(
 
 $xml = $doc->toXml();
 assert_true(str_contains($xml, '<articles>'), 'root tag articles');
-assert_true(str_contains($xml, '<title>XAO &amp; PHC</title>'), 'XML entity escaping in title');
+assert_true(str_contains($xml, '<title>Xao &amp; PHC</title>'), 'XML entity escaping in title');
 assert_true(str_contains($xml, '<summary>Zero-dep &lt;XML&gt;</summary>'), 'XML entity escaping in summary');
 assert_true(str_contains($xml, '<summary null="true"/>'), 'NULL column serialized with null="true"');
 
 $titles = $doc->arrGetByXpath('/articles/article/title');
 assert_true(count($titles) === 2, '2 article titles via XPath');
-assert_true($titles[0]->textContent === 'XAO & PHC', 'first article title');
+assert_true($titles[0]->textContent === 'Xao & PHC', 'first article title');
 assert_true($titles[1]->textContent === 'Second', 'second article title');
 
 // 3. fromStatement directly

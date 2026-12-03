@@ -3,25 +3,24 @@
 
 <h2>Processing output from a database</h2>
 <p>
-    We assume that you have already downloaded the XAO library from 
-    xao-php.sf.net since the tutorials [you are now reading] are part of that download.
+    We assume that you have already downloaded the Xao library, since the tutorials [you are now reading] are part of that download.
     My suggestion is that you take all the class files (they all begin with
-    &quot;XAO_&quot;) from the /classes directory of the XAO distribution,
+    &quot;XAO_&quot;) from the /classes directory of the Xao distribution,
     and copy them into your PHP includes directory. For 
     instance, windows users might find it under c:\php\includes - check the
     <span class="code">include_path</span> directive in your php.ini file.
 </p>
 <p>
-    If you don't put the XAO class library files in your PHP includes directory,
+    If you don't put the Xao class library files in your PHP includes directory,
     then it is up to you to supply enough path information when referencing
     them in your <span class="code">include</span> statements. The choice is yours (unless
     you have no control due to restrictions of a hosting service). 
     For the tutorials, we will use a 
-    relative path so that the tutorials in this XAO distribution work
+    relative path so that the tutorials in this Xao distribution work
     &quot;out-of-the-box&quot;.
 </p>
 
-<h2>Your first XAO framework script</h2>
+<h2>Your first Xao framework script</h2>
 
 <span class="diagram">
     <a 
@@ -37,12 +36,12 @@
 </span>
 
 <p> 
-    Now that we have the installation sorted, we are ready to create our first XAO 
+    Now that we have the installation sorted, we are ready to create our first Xao 
     script. An important concept to understand is that our scripts need to be
     built so that they do not emit any data to the web browser before the script
     has a chance to execute. This means that the first character in your file
     <strong>must</strong> be the beginning of a PHP opening tag. <em>This is not a
-    XAO specific restriction.</em> It is a limitation of HTTP that we cannot send
+    Xao specific restriction.</em> It is a limitation of HTTP that we cannot send
     HTTP headers if data (ie. a blank line or other whitespace character) has 
     already been sent. It is also a limitation of XML whose specification 
     requires that the XML declaration must begin from the 
@@ -52,7 +51,7 @@
     These tutorials will not tell you what to do step by step. They will
     present you with the complete contents of one file at a time, and then
     they will explain all the lines in each file. This applies to PHP scripts,
-    XSLT templates are not XAO specific so in-depth tutorials can be sought
+    XSLT templates are not Xao specific so in-depth tutorials can be sought
     elsewhere. These tutorials only explain the bits of XSL that apply to the
     functionality in context. Having said that, an XSLT understanding is not a
     pre-requisite for these tutorials. 
@@ -66,7 +65,7 @@
     described above.</li>
     <li>We use the <span class="code">include_once</span> statement everytime we want to 
        import a class.
-       All XAO classes are in filenames beginning with &quot;XAO_&quot;. The
+       All Xao classes are in filenames beginning with &quot;XAO_&quot;. The
        rest of the filename (not including the .php extension) always corresponds 
        to the exact name of the class. The UML class diagram shows that the
        AppDoc class inherits the DomDoc class, so you've effectively imported
@@ -75,7 +74,7 @@
     <li>We use the AppDoc class to create an object which will represent 
         <em>all</em> of the content payload destined for the browser. As a 
         matter of convention, we will always name the variable for this object
-        <span class="code">$objAppDoc</span>. If you look at any of the source-code for XAO,
+        <span class="code">$objAppDoc</span>. If you look at any of the source-code for Xao,
         you will notice a convention where all variables are prefixed with 3
         characters representing their datatype. Obviously the &quot;obj&quot; 
         prefix indicates that the variable is an object instance. All the 
@@ -148,8 +147,8 @@
     <li>Nothing out of the ordinary here. If you are not familiar with XSLT,
     then you'll be pleasantly surprised at the wealth of information resources
     on the topic around the web. Lessons in XSLT are beyond the scope of these
-    tutorials. Having said that, XAO makes them so easy to implement, you
-    can learn them while using XAO.</li>
+    tutorials. Having said that, Xao makes them so easy to implement, you
+    can learn them while using Xao.</li>
 </ul>
 
 <tutor:highlightFile src="introduction/index.php" type="LIVE-OUTPUT" />

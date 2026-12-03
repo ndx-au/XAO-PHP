@@ -12,7 +12,7 @@ if (!is_string($output)) {
 }
 
 $decoded = json_decode(trim($output), true, 512, JSON_THROW_ON_ERROR);
-if (!is_array($decoded) || ($decoded['framework'] ?? null) !== 'XAO-PHP' || ($decoded['status'] ?? null) !== 'ok') {
+if (!is_array($decoded) || ($decoded['framework'] ?? null) !== 'Xao' || ($decoded['status'] ?? null) !== 'ok') {
     fwrite(STDERR, "Unexpected public/index.php JSON output: {$output}\n");
     exit(1);
 }

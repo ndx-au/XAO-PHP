@@ -1,5 +1,5 @@
 <?php
-include_once "../../../../classes/XAO_AppDoc.php"; // input XAO class 
+include_once "../../../../classes/XAO_AppDoc.php"; // input Xao class 
 $strDocRoot = "tutorial1";              // set variable to pass by reference
 $objAppDoc = new AppDoc($strDocRoot);   // instantiate master document
 $objAppDoc->blnDebug = true;            // turn on debugging

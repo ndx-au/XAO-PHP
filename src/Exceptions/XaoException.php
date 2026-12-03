@@ -8,9 +8,9 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Base exception for all XAO-PHP framework errors.
+ * Base exception for all Xao framework errors.
  * Carries a symbolic error code and structured context array suitable for
- * serialization into XAO <error> XML nodes.
+ * serialization into Xao <error> XML nodes.
  */
 class XaoException extends RuntimeException
 {
@@ -48,7 +48,7 @@ class XaoException extends RuntimeException
     }
 
     /**
-     * Return structured error data suitable for serialization into XAO <error> XML nodes.
+     * Return structured error data suitable for serialization into Xao <error> XML nodes.
      *
      * @return array{code: string, message: string, context: array<string, mixed>}
      */

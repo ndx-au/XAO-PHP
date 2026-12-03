@@ -18,7 +18,7 @@
         <html>
             <head>
             	<title>
-                    xao-php:tutorials:<xsl:value-of select="$article"/>
+                    Xao:tutorials:<xsl:value-of select="$article"/>
                 </title>
                 <link rel="STYLESHEET" 
                     type="text/css" 
@@ -49,7 +49,7 @@
                 </xsl:choose>
                 <br clear="all" />
                 <address class="pageFooter">
-                	<a href="https://github.com/tezza1971/XAO-PHP>official homepage</a> | 
+                	<a href="https://github.com/ndx-au/Xao">official homepage</a> | 
                 	<a href="http://sourceforge.net/project/showfiles.php?group_id=88235">get latest</a> | 
                 	<a href="tutor.php">tutorials TOC</a> | 
                 	<a href="../api/index.html">API reference</a>
@@ -114,7 +114,7 @@
                     <div class="topMenu">
                         <strong><a href="tutor.php">Tutorials index</a> |
                     	<a href="../api/index.html">API reference</a> |
-                        <a href="https://github.com/tezza1971/XAO-PHP target="_blank">XAO homepage</a></strong><br />
+                        <a href="https://github.com/ndx-au/Xao" target="_blank">Xao homepage</a></strong><br />
                         <xsl:value-of select="@name" />
                         <xsl:apply-templates select="section" mode="navigation" />
                     </div>

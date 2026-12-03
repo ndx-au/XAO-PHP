@@ -6,7 +6,7 @@
     <xsl:output method="html" encoding="UTF-8" indent="no" html-version="5"/>
     <xsl:mode on-no-match="shallow-skip"/>
 
-    <xsl:param name="siteTitle" select="'XAO-PHP'"/>
+    <xsl:param name="siteTitle" select="'Xao'"/>
 
     <xsl:template match="/page">
         <html lang="en">

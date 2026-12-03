@@ -2,12 +2,12 @@
 <article>
 
 <h2>Processing results from an RDBMS (SQL database)</h2>
-<h3>XAO only processes results</h3>
+<h3>Xao only processes results</h3>
 <h4>Results simulator</h4>
 <tutor:highlightFile src="dbAccess/dbSim.php" type="PHP-SOURCE" />
 <tutor:highlightFile src="dbAccess/test.php" type="PHP-SOURCE" />
 <p>
-    XAO does not have any classes which talk directly to your database. For that,
+    Xao does not have any classes which talk directly to your database. For that,
     there is an every increasing range of pre-built <em>database abstraction layer</em>
     classes such as <a href="http://pear.php.net/manual/en/package.database.php" 
     target="_blank">PEAR DB</a>. We did not want to make any particular 
@@ -15,11 +15,11 @@
     System (RDBMS) a requirement for this tutorial
     documentation so we're going to create a simple class which will generate
     data to <em>simulate</em> a result set called <span class="code">dbSim</span>. Since this is just a device to
-    facilitate learning about XAO, we won't discuss the source for <span class="code">dbSim</span>.
+    facilitate learning about Xao, we won't discuss the source for <span class="code">dbSim</span>.
 </p>
 <h3>an array of associative arrays</h3>
 <p>
-    The XAO class that is the centre of attention for this tutorial is 
+    The Xao class that is the centre of attention for this tutorial is 
     <span class="code"><a href="../docs/api/XAO/DbToXml.html">DbToXml</a></span>. There will be more 
     tutorials on this class showcasing some very advanced features, but for
     now, we just want to demonstrate it's most basic functionality. To do this,

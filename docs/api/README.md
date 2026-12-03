@@ -1,6 +1,6 @@
-# XAO-PHP API Reference
+# Xao API Reference
 
-Concise API reference for the modern PHP 8 / PHC-native **`Xao\`** framework (`src/`). All classes use `declare(strict_types=1);`, zero Composer runtime dependencies, and pass full `phc check` + PHP 8.4 parity tests.
+Concise API reference for **Xao** (XML Application Objects, pronounced "Zow"), the modern PHP 8 / PHC-native **`Xao\`** framework (`src/`). All classes use `declare(strict_types=1);`, zero Composer runtime dependencies, and pass full `phc check` + PHP 8.4 parity tests.
 
 Autoloading is provided by [src/autoload.php](../../src/autoload.php) (compatible with `phc serve` `[worker] bootstrap = "src/autoload.php"`).
 
@@ -84,7 +84,7 @@ Source: [src/Runtime.php](../../src/Runtime.php)
 ### `Xao\Xslt\XsltDriverInterface`
 Source: [src/Xslt/XsltDriverInterface.php](../../src/Xslt/XsltDriverInterface.php)
 
-Minimal swappable contract decoupling XAO-PHP from the XSLT 3.0 engine:
+Minimal swappable contract decoupling Xao from the XSLT 3.0 engine:
 
 ```php
 interface XsltDriverInterface
@@ -174,7 +174,7 @@ use Xao\Xslt\ClientSideXslDriver;
 use Xao\Xslt\Transformer;
 
 $doc = new DomDoc('catalog');
-$doc->ndAppendToRoot('item', 'XAO-PHP', ['slug' => 'xao-php']);
+$doc->ndAppendToRoot('item', 'Xao', ['slug' => 'xao']);
 
 $transformer = new Transformer(new ClientSideXslDriver('/stylesheets/'), __DIR__ . '/stylesheets');
 echo $transformer->transform($doc, 'catalog.xsl');

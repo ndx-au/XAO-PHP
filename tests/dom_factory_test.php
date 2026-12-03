@@ -22,9 +22,9 @@ assert_true($rootDoc instanceof DomDoc, 'fromRoot returns DomDoc');
 assert_true($rootDoc->toXml() === "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<catalog/>\n", 'fromRoot deterministic XML');
 
 // 2. DomFactory::fromXml (valid)
-$xmlDoc = DomFactory::fromXml('<catalog><book id="1"><title>XAO</title></book></catalog>');
+$xmlDoc = DomFactory::fromXml('<catalog><book id="1"><title>Xao</title></book></catalog>');
 $title = $xmlDoc->ndGetOneByXpath('/catalog/book[@id="1"]/title');
-assert_true($title !== null && $title->textContent === 'XAO', 'fromXml parses valid XML');
+assert_true($title !== null && $title->textContent === 'Xao', 'fromXml parses valid XML');
 
 // 3. DomFactory::fromFile (valid + baseDir containment)
 $baseDir = sys_get_temp_dir() . '/xao_factory_test_' . getmypid();

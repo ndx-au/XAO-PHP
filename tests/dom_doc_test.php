@@ -18,14 +18,14 @@ function assert_true(bool $condition, string $message): void
 
 // 1. Construct from root tag and append elements/attributes/text
 $doc = new DomDoc('page');
-$doc->ndAppendToRoot('title', 'XAO-PHP Core', ['lang' => 'en']);
+$doc->ndAppendToRoot('title', 'Xao Core', ['lang' => 'en']);
 $items = $doc->ndAppendToRoot('items');
 $doc->ndAppendToNode($items, 'item', 'Alpha & Beta', ['id' => 1]);
 $doc->ndAppendToNode($items, 'item', 'Gamma <Delta>', ['id' => 2]);
 
 $xml = $doc->toXml();
 assert_true($xml === $doc->xmlGetDoc(), 'xmlGetDoc alias matches toXml');
-assert_true(str_contains($xml, '<title lang="en">XAO-PHP Core</title>'), 'title element serialized');
+assert_true(str_contains($xml, '<title lang="en">Xao Core</title>'), 'title element serialized');
 assert_true(str_contains($xml, 'Alpha &amp; Beta'), 'ampersand escaped');
 assert_true(str_contains($xml, 'Gamma &lt;Delta&gt;'), 'angle brackets escaped');
 
@@ -50,7 +50,7 @@ rmdir($tmpDir);
 
 // 5. XPath queries
 $titleNode = $doc->ndGetOneByXpath('/page/title');
-assert_true($titleNode !== null && $titleNode->textContent === 'XAO-PHP Core', 'XPath title query');
+assert_true($titleNode !== null && $titleNode->textContent === 'Xao Core', 'XPath title query');
 
 $itemNodes = $doc->arrGetByXpath('/page/items/item');
 assert_true(count($itemNodes) === 2, 'XPath returns 2 items');

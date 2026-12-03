@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hardened loopback XSLT 3.0 transformation sidecar for XAO-PHP (saxonche)."""
+"""Hardened loopback XSLT 3.0 transformation sidecar for Xao (saxonche)."""
 
 from __future__ import annotations
 
@@ -197,7 +197,7 @@ def make_handler(engine: XsltEngine) -> type[BaseHTTPRequestHandler]:
             body = output.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
-            self.send_header("X-XAO-Cache", "HIT" if cache_hit else "MISS")
+            self.send_header("X-Xao-Cache", "HIT" if cache_hit else "MISS")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -206,7 +206,7 @@ def make_handler(engine: XsltEngine) -> type[BaseHTTPRequestHandler]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="XAO-PHP Loopback XSLT 3.0 Sidecar")
+    parser = argparse.ArgumentParser(description="Xao Loopback XSLT 3.0 Sidecar")
     parser.add_argument("--host", default=os.environ.get("XAO_XSLT_HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.environ.get("XAO_XSLT_PORT", "8090")))
     parser.add_argument(

@@ -14,7 +14,7 @@ use Xao\Xslt\ClientSideXslDriver;
 use Xao\Xslt\Transformer;
 
 /**
- * Stateless, worker-mode-safe XAO-PHP reference application.
+ * Stateless, worker-mode-safe Xao reference application.
  *
  * Holds zero mutable per-request state so repeated requests in `phc serve`
  * worker mode cannot leak data across requests.
@@ -30,7 +30,7 @@ final class ReferenceApp
         CatalogRepository $repository,
         Transformer $transformer,
         bool $debug = false,
-        string $siteTitle = 'XAO-PHP Reference Catalog'
+        string $siteTitle = 'Xao Reference Catalog'
     ) {
         $this->repository = $repository;
         $this->transformer = $transformer;

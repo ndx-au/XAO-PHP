@@ -80,7 +80,7 @@ final class CatalogRepository
         $items = [
             [
                 'slug' => 'xao-domdoc',
-                'title' => 'XAO DomDoc Core',
+                'title' => 'Xao DomDoc Core',
                 'category' => 'core',
                 'summary' => 'Strict PHP 8 DOMDocument and DOMXPath wrapper with deterministic XML serialization.',
                 'body' => 'DomDoc encapsulates XML document construction, XPath querying, and safe node consumption across PHC and PHP 8.4.',

@@ -5,7 +5,7 @@
 
   <xsl:output method="html" encoding="UTF-8" indent="yes"/>
 
-  <xsl:param name="siteTitle" select="'XAO-PHP Reference Catalog'"/>
+  <xsl:param name="siteTitle" select="'Xao Reference Catalog'"/>
   <xsl:param name="activeCategory" select="''"/>
   <xsl:param name="requestTag" select="''"/>
 

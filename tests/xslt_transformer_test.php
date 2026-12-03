@@ -46,7 +46,7 @@ file_put_contents($subDir . '/nested.xsl', '<xsl:stylesheet version="3.0" xmlns:
 try {
     // 1. ClientSideXslDriver PI injection on a DomDoc payload
     $doc = new DomDoc('page');
-    $doc->ndAppendToRoot('title', 'Hello XAO');
+    $doc->ndAppendToRoot('title', 'Hello Xao');
 
     $clientDriver = new ClientSideXslDriver('/xsl');
     $transformer = new Transformer($clientDriver, $tmpRoot);
@@ -56,7 +56,7 @@ try {
         'ClientSideXslDriver should inject xml-stylesheet PI'
     );
     assertTrue(
-        str_contains($clientOut, '<title>Hello XAO</title>'),
+        str_contains($clientOut, '<title>Hello Xao</title>'),
         'ClientSideXslDriver should preserve XML payload'
     );
 
@@ -80,10 +80,10 @@ try {
     // 3. Transformer delegates to stub driver with params
     $stub = new StubXsltDriver();
     $stubTransformer = new Transformer($stub, $tmpRoot);
-    $stubOut = $stubTransformer->transform($doc, 'sub/nested.xsl', ['title' => 'XAO 3.0']);
+    $stubOut = $stubTransformer->transform($doc, 'sub/nested.xsl', ['title' => 'Xao 3.0']);
     assertTrue($stub->lastStylesheet === 'sub/nested.xsl', 'Transformer should pass canonical relative stylesheet path');
-    assertTrue(($stub->lastParams['title'] ?? null) === 'XAO 3.0', 'Transformer should forward params');
-    assertTrue($stubOut === '<result stylesheet="sub/nested.xsl" title="XAO 3.0"/>', 'Transformer should return driver output');
+    assertTrue(($stub->lastParams['title'] ?? null) === 'Xao 3.0', 'Transformer should forward params');
+    assertTrue($stubOut === '<result stylesheet="sub/nested.xsl" title="Xao 3.0"/>', 'Transformer should return driver output');
 
     // 4. Known-bad stylesheet paths: traversal, null byte, absolute path, missing file
     $badCases = [

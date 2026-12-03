@@ -1,5 +1,5 @@
 <?php
-include_once "../../../../classes/XAO_AppDoc.php"; // master document XAO class 
+include_once "../../../../classes/XAO_AppDoc.php"; // master document Xao class 
 include_once "../../../../classes/XAO_DbToXml.php"; // database to XML converter
 
 $strDocRoot = "tutorialDbAccess";       // set variable to pass by reference

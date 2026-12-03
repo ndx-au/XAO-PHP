@@ -1,20 +1,20 @@
-# Project Overhaul Audit — XAO-PHP
+# Project Overhaul Audit — Xao
 
 - **Audited UTC:** 2026-12-01T17:04:00Z · **Revision:** `7e6daa7` (`main`)
 - **Viability verdict:** `Pivot / Narrow Scope`
 
 ## Executive critique
 
-As a general-purpose PHP web framework in 2026, XAO-PHP (originally authored in 2003 around PHP 4 `domxml` + Sablotron XSLT + PEAR `DB`) is **not** competitive with FlightPHP, Slim, Symfony, or Laravel, and currently **does not execute on either PHP 8.4 or PHC**. Every core entrypoint either hard-exits on a PHP 4 version check (`classes/XAO_XaoRoot.php:19`) or calls extensions removed in PHP 5.0 (`domxml_*`, `xpath_*`, `xslt_*`).
+As a general-purpose PHP web framework in 2026, Xao (originally authored in 2003 around PHP 4 `domxml` + Sablotron XSLT + PEAR `DB`) is **not** competitive with FlightPHP, Slim, Symfony, or Laravel, and currently **does not execute on either PHP 8.4 or PHC**. Every core entrypoint either hard-exits on a PHP 4 version check (`classes/XAO_XaoRoot.php:19`) or calls extensions removed in PHP 5.0 (`domxml_*`, `xpath_*`, `xslt_*`).
 
-However, the user's stated goal — **turning XAO-PHP into a lean, zero-dependency XML/document-centric PHP 8 framework designed specifically to run on the [`../PHC/`](../PHC/) server runtime as a reference PHC application** — is a **viable, high-leverage pivot** if we narrow scope deliberately:
+However, the user's stated goal — **turning Xao into a lean, zero-dependency XML/document-centric PHP 8 framework designed specifically to run on the [`../PHC/`](../PHC/) server runtime as a reference PHC application** — is a **viable, high-leverage pivot** if we narrow scope deliberately:
 
 1. **PHC XSLT 3.0 strategy (`SaxonHttpDriver` now → `xee-xslt` in PHC long-term):** `../PHC/` currently has no built-in XSLT engine (`XSLTProcessor` / `libxslt` are absent because PHC enforces `#![forbid(unsafe_code)]` with no C extension ABI) and does not yet expose `proc_open`/`exec`. However, PHC **does** ship native safe-Rust `DOMDocument`, `DOMXPath`, `SimpleXMLElement`, `XMLParser`, `PDO` (SQLite/PostgreSQL), `mysqli`, `curl_exec`, sessions, HTTP/FastCGI (`phc serve`), `phc.toml` sandboxing, and worker mode.
-2. **Preserve XAO's XSLT core via pluggable `Transformer` drivers:** We are **not** ditching XSL. Instead, `XAO\Transformer` will keep XSLT 3.0 as a first-class presentation layer using a pluggable driver interface:
+2. **Preserve Xao's XSLT core via pluggable `Transformer` drivers:** We are **not** ditching XSL. Instead, `Xao\Transformer` will keep XSLT 3.0 as a first-class presentation layer using a pluggable driver interface:
    - **`SaxonHttpDriver` (immediate, works on PHC today):** Calls a local loopback XSLT 3.0 sidecar (wrapping `saxonche` / SaxonC-HE with compiled stylesheet caching) over PHC's native `curl_exec()` (`sandbox.allow_network = true`), avoiding per-request process-spawn overhead and fitting PHC's sandboxed server model.
    - **`ClientSideXslDriver` (zero-infra fallback):** Emits `<?xml-stylesheet?>` PI for browser-side XSL when explicitly enabled.
-   - **`PhcNativeXsltDriver` (future PHC-native path):** Since NDX owns `../PHC/`, we can evaluate incorporating pure-Rust **`xee-xslt`** directly into `phc-ext` following PHC's `#![forbid(unsafe_code)]` extension conventions — giving XAO-PHP native in-process XSLT 3.0 with zero sidecar.
-3. **High ecosystem value for PHC:** PHC currently tests WordPress and Drupal (heavy legacy CMSs), but lacks a clean, idiomatic, self-contained **PHC-first framework & reference app** that exercises `DOMDocument`, `DOMXPath`, `PDO` (SQLite/PostgreSQL), `curl_exec`, `phc serve` worker mode, `phc.toml` sandbox boundaries, and `phc compat-test`. Overhauling XAO-PHP into that reference framework serves both repos.
+   - **`PhcNativeXsltDriver` (future PHC-native path):** Since NDX owns `../PHC/`, we can evaluate incorporating pure-Rust **`xee-xslt`** directly into `phc-ext` following PHC's `#![forbid(unsafe_code)]` extension conventions — giving Xao native in-process XSLT 3.0 with zero sidecar.
+3. **High ecosystem value for PHC:** PHC currently tests WordPress and Drupal (heavy legacy CMSs), but lacks a clean, idiomatic, self-contained **PHC-first framework & reference app** that exercises `DOMDocument`, `DOMXPath`, `PDO` (SQLite/PostgreSQL), `curl_exec`, `phc serve` worker mode, `phc.toml` sandbox boundaries, and `phc compat-test`. Overhauling Xao into that reference framework serves both repos.
 
 ## Required fixes (prioritized)
 
@@ -56,11 +56,11 @@ However, the user's stated goal — **turning XAO-PHP into a lean, zero-dependen
 
 | Alternative | Maturity & Velocity | Fit for PHC Reference App | Build-vs-Adopt Takeaway |
 |---|---|---|---|
-| **FlightPHP** ([flightphp.com](https://flightphp.com)) | Active, zero-dependency PHP 8 micro-framework | High (minimal footprint, easy to run on PHC) | Superior if you only want a generic micro-router; lacks XAO's XML-document-first model. |
+| **FlightPHP** ([flightphp.com](https://flightphp.com)) | Active, zero-dependency PHP 8 micro-framework | High (minimal footprint, easy to run on PHC) | Superior if you only want a generic micro-router; lacks Xao's XML-document-first model. |
 | **Slim 4** ([slimframework.com](https://www.slimframework.com)) | Mature, PSR-7/11/15 standard | Medium (requires Composer + PSR-7/17 packages) | Great for generic REST APIs, heavier dependency tree for a standalone PHC showcase. |
 | **Symfony Micro / Laravel** | Industry-leading full-stack ecosystems | Heavy (PHC tracks them separately in `P07`) | Overkill for a clean, self-contained PHC reference framework. |
 | **FrankenPHP** | Production Go/Caddy PHP app server (worker mode) | Peer runtime to PHC (not a framework) | Useful inspiration: PHC's `mode = "worker"` mirrors FrankenPHP's worker-mode architecture. |
-| **XAO-PHP (Overhauled for PHC)** | Legacy 2003 codebase; needs clean PHP 8 rewrite | **Purpose-built** (zero deps, exercises PHC DOM/XPath/PDO/sessions/worker mode) | **Pivot & invest narrowly** as a PHC-first XML/document micro-framework + reference app, NOT as a general Laravel/Symfony competitor. |
+| **Xao (Overhauled for PHC)** | Legacy 2003 codebase; needs clean PHP 8 rewrite | **Purpose-built** (zero deps, exercises PHC DOM/XPath/PDO/sessions/worker mode) | **Pivot & invest narrowly** as a PHC-first XML/document micro-framework + reference app, NOT as a general Laravel/Symfony competitor. |
 
 ### Opportunities for improvement drawn from peers
 - **Worker-mode safety (inspired by FrankenPHP & PHC `mode = "worker"`):** Keep all application classes stateless across requests; boot autoloader/routes once in `[worker] bootstrap`, and isolate per-request `AppDoc`, `PDO`, and `$_SESSION` state.
@@ -78,11 +78,11 @@ However, the user's stated goal — **turning XAO-PHP into a lean, zero-dependen
 
 ## Low-hanging fruit (highest ROI first)
 
-1. **Create `phc.toml` + `public/index.php` smoke entrypoint** — *Effort: S · Impact: High · Area: Runtime/DX.* Immediately proves `phc serve` boots XAO-PHP cleanly in both isolate and worker modes.
+1. **Create `phc.toml` + `public/index.php` smoke entrypoint** — *Effort: S · Impact: High · Area: Runtime/DX.* Immediately proves `phc serve` boots Xao cleanly in both isolate and worker modes.
 2. **Rewrite `DomDoc` & `DomFactory` onto PHP 8 `DOMDocument` / `DOMXPath`** — *Effort: M · Impact: High · Area: Core.* Eliminates all 13 `phc check` missing-function blockers and exercises PHC's `quick-xml`-backed DOM/XPath engine.
 3. **Replace PEAR `DB` in `DbToXml` with `PDO` (SQLite + PostgreSQL)** — *Effort: S · Impact: High · Area: Data.* Unlocks real database-to-XML demos on PHC with zero external dependencies.
 4. **Replace Sablotron `Transformer` with pluggable XSLT 3.0 `SaxonHttpDriver` + local sidecar** — *Effort: M · Impact: High · Area: Presentation.* Restores real server-side XSLT 3.0 on PHC today via `curl_exec()` while keeping the driver seam ready for future native `xee-xslt` in PHC.
-5. **Add a `phc check` + `phc run` + `phc serve` test script** — *Effort: S · Impact: High · Area: QA/CI.* Gives immediate regression protection for both XAO-PHP and PHC as PHC evolves.
+5. **Add a `phc check` + `phc run` + `phc serve` test script** — *Effort: S · Impact: High · Area: QA/CI.* Gives immediate regression protection for both Xao and PHC as PHC evolves.
 
 ## Proposed upgrade themes (for roadmap planning)
 
@@ -91,6 +91,6 @@ However, the user's stated goal — **turning XAO-PHP into a lean, zero-dependen
   - `P01`: Implement PHP 8 `DOMDocument`/`DOMXPath` `DomDoc`, `DomFactory`, and `PDO`-backed `DbToXml` with full unit tests running on PHC (and parity-checked against PHP 8.4).
 - **M1 — XSLT 3.0 Transformer & Application Framework (`P02`–`P03`):**
   - `P02`: Implement `AppDoc` front controller, routing, secure input/path handling, and pluggable XSLT 3.0 `Transformer` (`SaxonHttpDriver` + local loopback `saxonche` sidecar with stylesheet caching, `ClientSideXslDriver` fallback, and driver seam for future PHC-native `xee-xslt`).
-  - `P03`: Build a realistic, database-backed XAO-PHP reference application (XML + XSLT 3.0 documentation/catalog app using SQLite PDO + sessions) running under `phc serve` in both `isolate` and `worker` modes, with `phc.toml` sandbox hardening and end-to-end HTTP smoke tests.
+  - `P03`: Build a realistic, database-backed Xao reference application (XML + XSLT 3.0 documentation/catalog app using SQLite PDO + sessions) running under `phc serve` in both `isolate` and `worker` modes, with `phc.toml` sandbox hardening and end-to-end HTTP smoke tests.
 - **M2 — PHC Co-Evolution & Quality Gates (`P04`):**
   - `P04`: Document PHC compatibility findings and `xee-xslt` PHC extension design proposal, add CI verification, and clean up legacy 2003 API HTML / `._*` artifacts.

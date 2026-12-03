@@ -1,6 +1,6 @@
 # Full-Auto Exit Report
 
-- **Repository:** `ndx-au/XAO-PHP` (`main`)
+- **Repository:** `ndx-au/Xao` (`main`)
 - **Started UTC:** 2026-12-01T17:21:51Z · **Finished UTC:** 2026-12-02T00:10:00Z
 - **Start revision:** `46f76ba` (`v2.0.0-alpha.0`) · **End revision:** `6d73a21`
 - **Overall outcome:** `ALL_CLEAN`
@@ -19,7 +19,7 @@
 ## Unresolvable blockers & deferred items
 
 - **None** — all 5 phases (`P00`–`P04`, 25/25 GitHub workslice issues) are verified `PHASE_CLEAN` on Pass 1 with zero open findings.
-- **External qualification note (non-blocking for XAO-PHP):** `docs/decisions/0001-phc-xee-xslt-extension.md` records the cross-repo design proposal for incorporating pure-Rust `xee-xslt` into `../PHC/crates/phc-ext/`; that work belongs in `ndx-au/PHC` after maintainer review.
+- **External qualification note (non-blocking for Xao):** `docs/decisions/0001-phc-xee-xslt-extension.md` records the cross-repo design proposal for incorporating pure-Rust `xee-xslt` into `../PHC/crates/phc-ext/`; that work belongs in `ndx-au/PHC` after maintainer review.
 
 ## Retained `phase-fix-Pxx.md` files
 
@@ -28,4 +28,4 @@
 ## Recommended resume order
 
 1. Review [docs/decisions/0001-phc-xee-xslt-extension.md](docs/decisions/0001-phc-xee-xslt-extension.md) and [docs/phc-compatibility.md](docs/phc-compatibility.md) with `../PHC/` maintainers to schedule any upstream `phc-ext` fixes or `xee-xslt` work in `ndx-au/PHC`.
-2. Tag a release (e.g., `v2.0.0-alpha.1`) if ready to publish the PHC-native XAO-PHP milestone.
+2. Tag a release (e.g., `v2.0.0-alpha.1`) if ready to publish the PHC-native Xao milestone.

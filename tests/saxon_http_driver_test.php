@@ -32,7 +32,7 @@ $doc->ndAppendToNode($items, 'item', 'Second', ['id' => '2']);
 $unreachableThrew = false;
 $unreachableStatus = 0;
 try {
-    $downTransformer->transform($doc, 'page.xsl', ['siteTitle' => 'XAO-PHP']);
+    $downTransformer->transform($doc, 'page.xsl', ['siteTitle' => 'Xao']);
 } catch (TransformException $e) {
     $unreachableThrew = true;
     $unreachableStatus = $e->getHttpStatus();
@@ -58,8 +58,8 @@ if (is_string($liveUrl) && $liveUrl !== '') {
     $liveDriver = new SaxonHttpDriver($liveUrl, 2, 5);
     $liveTransformer = new Transformer($liveDriver, $fixturesRoot);
 
-    $html = $liveTransformer->transform($doc, 'page.xsl', ['siteTitle' => 'XAO Live']);
-    assertTrue(str_contains($html, '<title>XAO Live — XSLT 3.0 Parity</title>'), 'Live XSLT 3.0 output missing title');
+    $html = $liveTransformer->transform($doc, 'page.xsl', ['siteTitle' => 'Xao Live']);
+    assertTrue(str_contains($html, '<title>Xao Live — XSLT 3.0 Parity</title>'), 'Live XSLT 3.0 output missing title');
     assertTrue(str_contains($html, '<p class="item" data-id="1">First</p>'), 'Live XSLT 3.0 output missing item 1');
     assertTrue(str_contains($html, '<p class="item" data-id="2">Second</p>'), 'Live XSLT 3.0 output missing item 2');
     echo "saxon_http_driver_test (live): ok\n";

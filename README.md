@@ -1,6 +1,6 @@
-# XAO-PHP
+# Xao
 
-**XML Application Objects for PHP** — a zero-dependency, XML/XSLT 3.0 web application framework for content-centric applications, engineered to run natively on the Rust-based **PHC** application server.
+**Xao** (pronounced "Zow") is **XML Application Objects** for PHP — a zero-dependency, XML/XSLT 3.0 web application framework for content-centric applications, engineered to run natively on the Rust-based **PHC** application server. The spelling keeps XML in the lead: capital **X**, then lowercase. Source: [ndx-au/Xao](https://github.com/ndx-au/Xao).
 
 ---
 
@@ -8,7 +8,7 @@
 
 Modern web stacks routinely spend megabytes of JavaScript, layers of JSON serializers, and fragile string-concatenation templates just to assemble structured content from a few sources and render HTML.
 
-**XAO-PHP** takes a different, battle-tested thesis: **for content-centric web applications—publishing platforms, documentation portals, catalogs, knowledge bases, and multi-channel feeds—XML conglomeration plus XSLT 3.0 is still one of the cleanest architectures ever designed.**
+**Xao** takes a different, battle-tested thesis: **for content-centric web applications—publishing platforms, documentation portals, catalogs, knowledge bases, and multi-channel feeds—XML conglomeration plus XSLT 3.0 is still one of the cleanest architectures ever designed.**
 
 - **Declarative tree transformation beats imperative templating.** XSLT 3.0 matches patterns against a real document tree rather than interleaving control flow and HTML strings. Templates compose naturally, handle optional or deeply nested structures gracefully, and produce HTML5, Atom/RSS, SVG, or JSON from the exact same data tree without touching PHP.
 - **True separation of concerns.** PHP does what it is good at: querying databases, fetching upstream feeds, enforcing access control, and assembling a clean domain document. XSLT 3.0 owns 100% of presentation—no database handles leaking into views, no HTML fragments buried inside controllers.
@@ -19,7 +19,7 @@ Modern web stacks routinely spend megabytes of JavaScript, layers of JSON serial
 
 ## The XML Content Aggregation Pattern
 
-XAO-PHP is built around a single unifying idea: every request builds an **XML conglomeration document** by aggregating heterogeneous data sources into one structured DOM tree, then transforms that tree into the final representation.
+Xao is built around a single unifying idea: every request builds an **XML conglomeration document** by aggregating heterogeneous data sources into one structured DOM tree, then transforms that tree into the final representation.
 
 ```text
   Relational DB (PDO / DbToXml) ──┐
@@ -40,14 +40,14 @@ XAO-PHP is built around a single unifying idea: every request builds an **XML co
 
 ## PHC-Native Architecture
 
-XAO-PHP is being modernized as a **PHC-native reference application** for the Rust-based [PHC](../PHC/) server runtime:
+Xao is being modernized as a **PHC-native reference application** for the Rust-based [PHC](../PHC/) server runtime:
 
 - **Zero Composer runtime dependencies.** Core framework code (`src/`) uses only PHP 8 standard library primitives implemented natively by PHC (`DOMDocument`, `DOMXPath`, `PDO`, `curl_exec`, sessions) with a lightweight PSR-4 autoloader (`src/autoload.php`).
 - **First-class `phc serve` support.** Designed and verified to run cleanly under both **`isolate`** and **`worker`** modes (`[worker] bootstrap = "src/autoload.php"`) with zero leaked request state and full `phc check` / PHP 8.4 parity.
 - **Pluggable XSLT 3.0 without unsafe C `libxslt`.**
   - **Today:** `SaxonHttpDriver` talks over loopback `curl_exec()` to a lightweight local XSLT 3.0 sidecar (`tools/xslt-sidecar/`, backed by SaxonC-HE with compiled stylesheet caching, XXE/DTD disabled, and stylesheet-root containment).
   - **Zero-infra fallback:** `ClientSideXslDriver` emits `<?xml-stylesheet?>` processing instructions when server-side transformation is not required.
-  - **Next:** A clean seam for `PhcNativeXsltDriver` once pure-Rust **`xee-xslt`** (`#![forbid(unsafe_code)]`) is integrated into PHC's `phc-ext` layer—giving XAO-PHP in-process XSLT 3.0 with zero C dependencies.
+  - **Next:** A clean seam for `PhcNativeXsltDriver` once pure-Rust **`xee-xslt`** (`#![forbid(unsafe_code)]`) is integrated into PHC's `phc-ext` layer—giving Xao in-process XSLT 3.0 with zero C dependencies.
 - **Secure by default.** Strict `realpath()` and slug-allowlist containment for XML/XSL assets, `phc.toml` sandbox compatibility, and gated debug output (no unauthenticated `?xao:XML` or `?xao:Text` dumps in production).
 
 ---

@@ -7,7 +7,7 @@ namespace Xao;
 use Xao\Exceptions\XaoException;
 
 /**
- * Base class for XAO-PHP framework components.
+ * Base class for Xao framework components.
  * Provides typed error collection and structured error reporting without
  * any Composer or legacy PHP 4 dependencies.
  */

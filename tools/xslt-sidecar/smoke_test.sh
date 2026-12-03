@@ -22,18 +22,18 @@ echo "  $HEALTH"
 echo "$HEALTH" | grep -q '"status": "ok"'
 
 echo "==> 2. POST /transform (XSLT 3.0 + params, cache MISS then HIT)"
-PAYLOAD='{"xml":"<page><title>Welcome</title><items><item id=\"1\">Alpha</item><item id=\"2\">Beta</item></items></page>","stylesheet":"page.xsl","params":{"siteTitle":"XAO Sidecar"}}'
+PAYLOAD='{"xml":"<page><title>Welcome</title><items><item id=\"1\">Alpha</item><item id=\"2\">Beta</item></items></page>","stylesheet":"page.xsl","params":{"siteTitle":"Xao Sidecar"}}'
 
 HDR1="$(mktemp)"
 OUT1="$(curl -sS -D "$HDR1" -o - -X POST -H 'Content-Type: application/json' -d "$PAYLOAD" "${BASE}/transform")"
-grep -qi '^X-XAO-Cache: MISS' "$HDR1"
-echo "$OUT1" | grep -q '<title>XAO Sidecar — Welcome</title>'
+grep -qi '^X-Xao-Cache: MISS' "$HDR1"
+echo "$OUT1" | grep -q '<title>Xao Sidecar — Welcome</title>'
 echo "$OUT1" | grep -q '<p class="item" data-id="1">Alpha</p>'
 rm -f "$HDR1"
 
 HDR2="$(mktemp)"
 OUT2="$(curl -sS -D "$HDR2" -o - -X POST -H 'Content-Type: application/json' -d "$PAYLOAD" "${BASE}/transform")"
-grep -qi '^X-XAO-Cache: HIT' "$HDR2"
+grep -qi '^X-Xao-Cache: HIT' "$HDR2"
 [[ "$OUT1" == "$OUT2" ]]
 rm -f "$HDR2"
 echo "  PASS: XSLT 3.0 transform + cache MISS->HIT"

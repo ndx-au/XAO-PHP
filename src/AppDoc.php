@@ -11,7 +11,7 @@ use Xao\Xslt\ClientSideXslDriver;
 use Xao\Xslt\Transformer;
 
 /**
- * Stateless, worker-mode-safe XAO-PHP front controller.
+ * Stateless, worker-mode-safe Xao front controller.
  *
  * Holds zero mutable per-request state so consecutive requests in `phc serve`
  * worker mode cannot leak data across requests.

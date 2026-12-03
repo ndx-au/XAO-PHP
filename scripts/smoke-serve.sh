@@ -118,7 +118,7 @@ run_mode_suite() {
 
     code="$(curl -sS -o "$TMP_DIR/app_health.out" -w '%{http_code}' "${BASE_URL}/health")"
     [[ "$code" == "200" ]] || fail "[${mode}] /health expected 200, got $code"
-    grep -q '"framework":"XAO-PHP"' "$TMP_DIR/app_health.out" || fail "[${mode}] /health missing framework marker"
+    grep -q '"framework":"Xao"' "$TMP_DIR/app_health.out" || fail "[${mode}] /health missing framework marker"
 
     # 2. HTML catalog index (XSLT 3.0)
     body="$TMP_DIR/index-${mode}.html"
@@ -126,7 +126,7 @@ run_mode_suite() {
     [[ "$code" == "200" ]] || fail "[${mode}] / expected 200, got $code"
     assert_no_php_warnings "$body" "${mode} /"
     grep -q '<html' "$body" || fail "[${mode}] / missing <html"
-    grep -q 'XAO-PHP Reference Catalog' "$body" || fail "[${mode}] / missing title"
+    grep -q 'Xao Reference Catalog' "$body" || fail "[${mode}] / missing title"
     grep -q 'xao-domdoc' "$body" || fail "[${mode}] / missing DB-backed xao-domdoc item"
 
     # 3. Filtered catalog index

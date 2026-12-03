@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-03T00:51:50.295Z",
+        "reason": "Agent: preserved 2003 welcome page. index.css sets body size and margins only; browsers apply the UA heading scale. Detector reports every role at 160px, which is not how the page renders. The Xao rebrand changed copy and links, not type."
+      }
+    ]
+  }
+}

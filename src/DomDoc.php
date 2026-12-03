@@ -90,7 +90,7 @@ class DomDoc extends XaoRoot
     }
 
     /**
-     * Legacy XAO alias for toXml().
+     * Legacy Xao alias for toXml().
      */
     public function xmlGetDoc(bool $formatOutput = false): string
     {

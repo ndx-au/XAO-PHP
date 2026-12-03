@@ -14,7 +14,7 @@ if (!function_exists('xao_autoload')) {
 }
 
 $health = Runtime::health();
-if ($health['framework'] !== 'XAO-PHP' || $health['status'] !== 'ok' || $health['version'] === '') {
+if ($health['framework'] !== 'Xao' || $health['status'] !== 'ok' || $health['version'] === '') {
     fwrite(STDERR, "Unexpected Runtime::health() payload\n");
     exit(1);
 }

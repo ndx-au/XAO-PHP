@@ -7,7 +7,7 @@ namespace Xao;
 final class Runtime
 {
     public const VERSION = '2.0.0-alpha.0';
-    public const NAME = 'XAO-PHP';
+    public const NAME = 'Xao';
 
     /**
      * Return a deterministic health/smoke payload suitable for both CLI and HTTP responses.

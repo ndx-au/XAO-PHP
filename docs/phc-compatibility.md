@@ -1,16 +1,16 @@
 # PHC Compatibility Report
 
-This report documents every runtime behavior, edge case, and workaround discovered while building, testing, and serving **XAO-PHP** on the Rust-based **PHC** application server (`phc check`, `phc run`, `phc serve` in both `isolate` and `worker` modes) across phases `P00`–`P03`, compared against PHP 8.4.
+This report documents every runtime behavior, edge case, and workaround discovered while building, testing, and serving **Xao** on the Rust-based **PHC** application server (`phc check`, `phc run`, `phc serve` in both `isolate` and `worker` modes) across phases `P00`–`P03`, compared against PHP 8.4.
 
 It serves two audiences:
-- **XAO-PHP contributors**, who must keep `src/`, `public/`, and `tests/` 100% compatible with both PHC and PHP 8.4 (`scripts/test.sh` enforces identical stdout/stderr parity).
+- **Xao contributors**, who must keep `src/`, `public/`, and `tests/` 100% compatible with both PHC and PHP 8.4 (`scripts/test.sh` enforces identical stdout/stderr parity).
 - **PHC maintainers** (`../PHC/`), who can use these concrete findings to close runtime gaps in `phc-vm`, `phc-ext`, and `phc-serve`.
 
 ---
 
 ## Summary of Findings
 
-| # | Area | Severity | Primary XAO-PHP Reference | Status |
+| # | Area | Severity | Primary Xao Reference | Status |
 |---|------|----------|---------------------------|--------|
 | 1 | Worker-mode closure autoloader | High | [src/autoload.php](../src/autoload.php) | Workaround in place |
 | 2 | `DOMDocument` unnamed root & namespace-aware DOM (`xot`) | High | [src/DomDoc.php](../src/DomDoc.php) | Resolved in PHC `P11` (`xot`) |
@@ -18,7 +18,7 @@ It serves two audiences:
 | 4 | `LIBXML_NONET` constant / XXE hardening | Medium | [src/DomDoc.php](../src/DomDoc.php), [src/DomFactory.php](../src/DomFactory.php) | Defense-in-depth in place |
 | 5 | `phc.toml` relative path resolution | Medium | [phc.toml](../phc.toml), [public/index.php](../public/index.php) | Workaround in place |
 | 6 | Environment variable allowlist & sandbox defaults | Medium | [phc.toml](../phc.toml), [public/index.php](../public/index.php), [scripts/smoke-serve.sh](../scripts/smoke-serve.sh) | Documented & configured |
-| 7 | Native in-process XSLT 3.0 (`XSLTProcessor`, `--features xsl3`) | High | [src/Xslt/PhcNativeXsltDriver.php](../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/Transformer.php](../src/Xslt/Transformer.php) | Implemented in PHC `P10` & XAO-PHP `P05` |
+| 7 | Native in-process XSLT 3.0 (`XSLTProcessor`, `--features xsl3`) | High | [src/Xslt/PhcNativeXsltDriver.php](../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/Transformer.php](../src/Xslt/Transformer.php) | Implemented in PHC `P10` & Xao `P05` |
 
 ---
 

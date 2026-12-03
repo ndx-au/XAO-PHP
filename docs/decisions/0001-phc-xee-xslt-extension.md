@@ -1,17 +1,17 @@
 # ADR 0001: Pure-Rust `xee-xslt` Extension for PHC (`phc-ext`) & `PhcNativeXsltDriver`
 
-- **Status:** Implemented (PHC `P10` `--features xsl3` + XAO-PHP `P05` `PhcNativeXsltDriver`)
+- **Status:** Implemented (PHC `P10` `--features xsl3` + Xao `P05` `PhcNativeXsltDriver`)
 - **Date:** 2026-12-02 (Implemented: 2026-12-02 in `P05`)
-- **Phase / Slice:** `P04-S02` ([Issue #24](https://github.com/ndx-au/XAO-PHP/issues/24)), implemented in `P05-S01`–`P05-S04` ([Issue #27](https://github.com/ndx-au/XAO-PHP/issues/27), [Issue #29](https://github.com/ndx-au/XAO-PHP/issues/29), [Issue #30](https://github.com/ndx-au/XAO-PHP/issues/30))
+- **Phase / Slice:** `P04-S02` ([Issue #24](https://github.com/ndx-au/Xao/issues/24)), implemented in `P05-S01`–`P05-S04` ([Issue #27](https://github.com/ndx-au/Xao/issues/27), [Issue #29](https://github.com/ndx-au/Xao/issues/29), [Issue #30](https://github.com/ndx-au/Xao/issues/30))
 - **Related Docs:** [ROADMAP.md](../../ROADMAP.md), [docs/phc-compatibility.md](../phc-compatibility.md), [src/Xslt/XsltDriverInterface.php](../../src/Xslt/XsltDriverInterface.php), [src/Xslt/PhcNativeXsltDriver.php](../../src/Xslt/PhcNativeXsltDriver.php), [src/Xslt/SaxonHttpDriver.php](../../src/Xslt/SaxonHttpDriver.php)
 
 ---
 
 ## Context
 
-XAO-PHP's core architectural thesis is **XML conglomeration + XSLT 3.0 presentation** running natively on the Rust-based **PHC** application server (`../PHC/`).
+Xao's core architectural thesis is **XML conglomeration + XSLT 3.0 presentation** running natively on the Rust-based **PHC** application server (`../PHC/`).
 
-Today (phases `P02`–`P03`), XAO-PHP achieves XSLT 3.0 transformation via two drivers behind [XsltDriverInterface](../../src/Xslt/XsltDriverInterface.php):
+Today (phases `P02`–`P03`), Xao achieves XSLT 3.0 transformation via two drivers behind [XsltDriverInterface](../../src/Xslt/XsltDriverInterface.php):
 1. **[SaxonHttpDriver](../../src/Xslt/SaxonHttpDriver.php)** — calls a local Python `saxonche` HTTP sidecar ([tools/xslt-sidecar/server.py](../../tools/xslt-sidecar/server.py)) over loopback `curl_exec()`.
 2. **[ClientSideXslDriver](../../src/Xslt/ClientSideXslDriver.php)** — emits `<?xml-stylesheet?>` processing instructions as a zero-infra fallback.
 
@@ -25,11 +25,11 @@ The pure-Rust **`xee-xslt`** crate family (XPath 3.1 / XSLT 3.0 in safe Rust) pr
 
 ## Decision
 
-We propose adding a safe-Rust XSLT 3.0 extension module (`crates/phc-ext/src/xslt.rs`) to PHC and pairing it with a drop-in `Xao\Xslt\PhcNativeXsltDriver` in XAO-PHP.
+We propose adding a safe-Rust XSLT 3.0 extension module (`crates/phc-ext/src/xslt.rs`) to PHC and pairing it with a drop-in `Xao\Xslt\PhcNativeXsltDriver` in Xao.
 
 ### 1. Mapping `XsltDriverInterface` to `phc-ext` Conventions
 
-XAO-PHP's [XsltDriverInterface](../../src/Xslt/XsltDriverInterface.php) defines a minimal, stateless contract:
+Xao's [XsltDriverInterface](../../src/Xslt/XsltDriverInterface.php) defines a minimal, stateless contract:
 
 ```php
 interface XsltDriverInterface
@@ -42,9 +42,9 @@ interface XsltDriverInterface
 }
 ```
 
-The table below maps each XAO-PHP requirement to `../PHC/crates/phc-ext/` conventions:
+The table below maps each Xao requirement to `../PHC/crates/phc-ext/` conventions:
 
-| XAO-PHP Requirement | `SaxonHttpDriver` (Today) | Proposed `phc-ext` (`xslt.rs`) Implementation |
+| Xao Requirement | `SaxonHttpDriver` (Today) | Proposed `phc-ext` (`xslt.rs`) Implementation |
 |---------------------|---------------------------|-----------------------------------------------|
 | **Memory safety** | Isolated in Python sidecar | `#![forbid(unsafe_code)]` in `phc-ext`; pure-Rust `xee-xslt` crate |
 | **Extension registration** | N/A (`curl_exec` via `http.rs`) | `xslt::register(&mut reg)` in `phc-ext/src/lib.rs` registering native `fn` pointers into `ExtensionRegistry` (matching `xml::register`, `pdo::register`) |
@@ -72,9 +72,9 @@ To keep the initial PHC surface small, auditable, and easy to register in `Exten
 function phc_xslt_transform(string $xml, string $stylesheetPath, array $params = []): string;
 ```
 
-### 3. `PhcNativeXsltDriver` Adapter in XAO-PHP
+### 3. `PhcNativeXsltDriver` Adapter in Xao
 
-Once `phc_xslt_transform()` is available in PHC, XAO-PHP adds `src/Xslt/PhcNativeXsltDriver.php` implementing `XsltDriverInterface`:
+Once `phc_xslt_transform()` is available in PHC, Xao adds `src/Xslt/PhcNativeXsltDriver.php` implementing `XsltDriverInterface`:
 
 ```php
 namespace Xao\Xslt;
@@ -111,7 +111,7 @@ Because [Transformer](../../src/Xslt/Transformer.php) already enforces `resolveS
    - If `PhcNativeXsltDriver::isAvailable()` → use `PhcNativeXsltDriver` (in-process, zero network, `sandbox.allow_network` can be set to `false`).
    - Else if `XAO_XSLT_SIDECAR_URL` is configured / reachable → use `SaxonHttpDriver`.
    - Else → fall back to `ClientSideXslDriver`.
-2. **Parity testing:** Keep `SaxonHttpDriver` in the test suite as a reference oracle so `xee-xslt` output can be diffed against SaxonC-HE for all XAO-PHP stylesheets (`stylesheets/catalog.xsl`, `stylesheets/item.xsl`, `stylesheets/error.xsl`).
+2. **Parity testing:** Keep `SaxonHttpDriver` in the test suite as a reference oracle so `xee-xslt` output can be diffed against SaxonC-HE for all Xao stylesheets (`stylesheets/catalog.xsl`, `stylesheets/item.xsl`, `stylesheets/error.xsl`).
 
 ---
 
@@ -124,7 +124,7 @@ Because [Transformer](../../src/Xslt/Transformer.php) already enforces `resolveS
 - Eliminates loopback HTTP serialization overhead per request; compiled stylesheet caching runs in-process.
 
 ### Negative / Risks
-- **`xee-xslt` feature coverage:** `xee-xslt` is actively evolving; specific XSLT 3.0 features used by XAO-PHP (`expand-text="yes"`, `xsl:mode`, `xsl:param`, HTML5 serialization) must be validated against the exact `xee-xslt` crate version before switching defaults.
+- **`xee-xslt` feature coverage:** `xee-xslt` is actively evolving; specific XSLT 3.0 features used by Xao (`expand-text="yes"`, `xsl:mode`, `xsl:param`, HTML5 serialization) must be validated against the exact `xee-xslt` crate version before switching defaults.
 - **Binary size & compile time:** Adding `xee-xslt` to `phc-ext` increases PHC's dependency tree; gating it behind a Cargo feature flag (`xslt`, enabled in default features) mitigates build impact for minimal PHC builds.
 - **PHP 8.4 CLI parity:** Standard PHP 8.4 does not ship `phc_xslt_transform()`, so `scripts/test.sh` must continue testing `SaxonHttpDriver` / `ClientSideXslDriver` for PHP 8.4 parity while running `PhcNativeXsltDriver` tests conditionally when `function_exists('phc_xslt_transform')`.
 
@@ -132,8 +132,8 @@ Because [Transformer](../../src/Xslt/Transformer.php) already enforces `resolveS
 
 ## Implementation Status (`P05`)
 
-Completed across `ndx-au/PHC` (`P10` `--features xsl3` & `P11` `xee-xpath`/`xot`) and `ndx-au/XAO-PHP` (`P05`):
+Completed across `ndx-au/PHC` (`P10` `--features xsl3` & `P11` `xee-xpath`/`xot`) and `ndx-au/Xao` (`P05`):
 - **PHC API surface chosen:** Standard PHP `XSLTProcessor` class (`extension_loaded('xsl')`, `importStylesheet()`, `setParameter()`, `transformToXml()`) backed by pure-Rust `xee-xslt` and `xot` under `#![forbid(unsafe_code)]`.
-- **XAO-PHP driver:** [src/Xslt/PhcNativeXsltDriver.php](../../src/Xslt/PhcNativeXsltDriver.php) implements `XsltDriverInterface`, enforces `realpath()` stylesheet-root containment, blocks `<!DOCTYPE`/`<!ENTITY` XXE payloads, passes scalar `xsl:param` bindings, and raises [XsltTransformException](../../src/Exceptions/XsltTransformException.php).
+- **Xao driver:** [src/Xslt/PhcNativeXsltDriver.php](../../src/Xslt/PhcNativeXsltDriver.php) implements `XsltDriverInterface`, enforces `realpath()` stylesheet-root containment, blocks `<!DOCTYPE`/`<!ENTITY` XXE payloads, passes scalar `xsl:param` bindings, and raises [XsltTransformException](../../src/Exceptions/XsltTransformException.php).
 - **Zero-sidecar default:** [Transformer::createDefault()](../../src/Xslt/Transformer.php) and [public/index.php](../../public/index.php) automatically select `PhcNativeXsltDriver` whenever `extension_loaded('xsl')` is true, keeping `SaxonHttpDriver` and `ClientSideXslDriver` as explicit/fallback drivers.
 - **Verification:** [scripts/test.sh](../../scripts/test.sh) and [scripts/smoke-serve.sh](../../scripts/smoke-serve.sh) verify zero-sidecar XSLT 3.0 execution in both `isolate` and `worker` modes with no external sidecar running.
