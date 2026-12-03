@@ -6,9 +6,9 @@
 
 ## XML Is Not Dead (And Neither Is XSLT)
 
-Modern web stacks routinely spend megabytes of JavaScript, layers of JSON serializers, and fragile string-concatenation templates just to assemble structured content from a few sources and render HTML.
+Markdown has effectively become the defacto for raw text content on IT systems, and modern web stacks routinely spend megabytes of JavaScript, layers of JSON serializers, and fragile string-concatenation templates just to assemble structured content from a few sources and render HTML. But markdown does not have the structural integrity of flexibility of XML in either of it's two flavours - "Well Formed" and "Schema Validated". And so XML will never become obsolete in the near future for text-based content. With the pedigree of SGML and the ubiquity of HTML fused into a formalised machine/human hybrid, It has no peer.
 
-**Xao** takes a different, battle-tested thesis: **for content-centric web applications—publishing platforms, documentation portals, catalogs, knowledge bases, and multi-channel feeds—XML conglomeration plus XSLT 3.0 is still one of the cleanest architectures ever designed.**
+**Xao** takes a different, battle-tested thesis: **for content-centric web applications—publishing platforms, documentation portals, catalogs, knowledge bases, and multi-channel feeds—XML conglomeration plus XSLT 3.0 is still one of the cleanest architectures ever designed. Markdown is part of Xao's context aggregation story with the native support of CommonMark 1.0 in the underlying PHC binary (written in Rust) that Xao's PHP scripts run on**
 
 - **Declarative tree transformation beats imperative templating.** XSLT 3.0 matches patterns against a real document tree rather than interleaving control flow and HTML strings. Templates compose naturally, handle optional or deeply nested structures gracefully, and produce HTML5, Atom/RSS, SVG, or JSON from the exact same data tree without touching PHP.
 - **True separation of concerns.** PHP does what it is good at: querying databases, fetching upstream feeds, enforcing access control, and assembling a clean domain document. XSLT 3.0 owns 100% of presentation—no database handles leaking into views, no HTML fragments buried inside controllers.
@@ -25,8 +25,8 @@ Xao is built around a single unifying idea: every request builds an **XML conglo
   Relational DB (PDO / DbToXml) ──┐
   Static / File XML Fragments  ───┼──▶  DomDoc / AppDoc  ──▶  XsltDriverInterface (XSLT 3.0)  ──▶  HTML / XML / RSS / JSON
   External Feeds & HTTP APIs   ───┤    (Conglomeration)         • SaxonHttpDriver (loopback)
-  Domain DomDoc Objects        ───┘                             • ClientSideXslDriver (fallback)
-                                                                • PhcNativeXsltDriver (future xee-xslt)
+  Domain DomDoc Objects        ───┤                             • ClientSideXslDriver (fallback)
+  Markdown to XML (CommonMark) ───┘                             • PhcNativeXsltDriver (xee-xslt)
 ```
 
 ### Core Building Blocks
