@@ -31,7 +31,19 @@ final class PageCache
         return $body;
     }
 
+    public function ttlSeconds(): int
+    {
+        return max(0, $this->ttlSeconds);
+    }
+
     public function get(string $key): ?string
+    {
+        $entry = $this->getEntry($key);
+        return $entry === null ? null : $entry['body'];
+    }
+
+    /** @return array{body: string, remainingTtl: int}|null */
+    public function getEntry(string $key): ?array
     {
         if ($this->ttlSeconds <= 0) {
             return null;
@@ -43,7 +55,11 @@ final class PageCache
             return null;
         }
         $body = @file_get_contents($path);
-        return is_string($body) ? $body : null;
+        $remaining = $this->ttlSeconds - max(0, time() - $written);
+        if (!is_string($body) || $remaining <= 0) {
+            return null;
+        }
+        return ['body' => $body, 'remainingTtl' => $remaining];
     }
 
     public function put(string $key, string $body): void

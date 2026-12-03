@@ -89,3 +89,5 @@ The bundled dotProgress specification and optional agent integration come from u
 Use `Xao\Cache\PageCache::forApp($appRoot)->remember($key, $render)` around an expensive XML assembly or HTML transformation. The callback returns a string on a miss. Include the representation, theme and other inputs that affect the output in the key. Cache public, successful renders after route and access checks.
 
 The default TTL is 60 seconds. Set `XAO_CACHE_TTL=0` to bypass reads and writes. Provide a writable app-private directory with `XAO_CACHE_DIR` or create `var/cache` under the app root. Allow the directory and environment variables in the PHC sandbox. Entries are scoped to the deployed entry point path. Immutable release directories therefore start cold. For separate pipeline stages, use distinct keys or use `get()` and `put()` directly.
+
+Use `getEntry($key)` when a response needs cache metadata. A hit returns an array with `body` and `remainingTtl` in seconds. Expired or missing entries return `null`. Use `ttlSeconds()` for a freshly rendered response.
