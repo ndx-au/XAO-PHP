@@ -29,6 +29,21 @@ Xao is built around a single unifying idea: every request builds an **XML conglo
   Markdown to XML (CommonMark) ───┘                             • ClientSideXslDriver (fallback)
 ```
 
+### Content Callbacks
+
+Register application handlers on a request's `DomDoc`, import the content, then call `processContentCallbacks()` before transformation. For example, a trail guide can mark every equipment mention with a link to its packing-list entry.
+
+```php
+$trail->onElement('gear', static function (DOMElement $gear): void {
+    $gear->setAttribute('checklist-ref', 'pack-' . $gear->getAttribute('id'));
+}, 'urn:xao:trail');
+
+$trail->ndImportNode($stop->getRoot());
+$trail->processContentCallbacks();
+```
+
+Use `onXPath($expression, $handler, $namespaces)` for predicates or to select attributes and text. Each pass selects all matches before invoking handlers in registration order. Another explicit pass evaluates the current document again. Application code supplies the selectors and callables. For portable edits, select and modify the owning element. PHC can represent leaf text directly on its element and supplies a text value node for such selections.
+
 ### Core Building Blocks
 
 - **`DomDoc` & `DomFactory`** — Strict PHP 8 wrappers around `DOMDocument` and `DOMXPath` for constructing, querying, and composing XML trees (`ndConsumeDoc` / `ndConsumeFile` semantics) with structured, predictable error nodes instead of silent failures.

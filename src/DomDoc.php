@@ -25,6 +25,9 @@ class DomDoc extends XaoRoot
     private DOMDocument $doc;
     private DOMNode $ndRoot;
 
+    /** @var list<array{string, callable, array<string, string>}> */
+    private array $contentCallbacks = [];
+
     /**
      * @param string|DOMDocument $root Root element name or an existing DOMDocument.
      */
@@ -317,6 +320,119 @@ class DomDoc extends XaoRoot
         $dest = $target ?? $this->ndRoot;
         $dest->appendChild($imported);
         return $imported;
+    }
+
+    /** Register a handler for an expanded element name, independent of source prefix. */
+    public function onElement(string $localName, callable $handler, string $namespaceUri = ''): void
+    {
+        if (!self::isValidXmlName($localName) || str_contains($localName, ':')) {
+            throw new DomDocException('Expected an XML local name.', 'DOMDOC_INVALID_ELEMENT');
+        }
+        $namespaces = $namespaceUri === '' ? [] : ['content' => $namespaceUri];
+        $selector = $namespaceUri === '' ? '//' . $localName : '//content:' . $localName;
+        $this->onXPath($selector, $handler, $namespaces);
+    }
+
+    /** @param array<string, string> $namespaces */
+    public function onXPath(string $selector, callable $handler, array $namespaces = []): void
+    {
+        if (trim($selector) === '') {
+            throw new DomDocException('XPath query cannot be empty.', 'DOMDOC_XPATH_ERROR');
+        }
+        $this->contentCallbacks[] = [$selector, $handler, $namespaces];
+    }
+
+    /** Run application-registered rules explicitly, snapshotting matches before dispatch. */
+    public function processContentCallbacks(): void
+    {
+        $pending = [];
+        foreach ($this->contentCallbacks as [$selector, $handler, $namespaces]) {
+            $pending[] = [$handler, $this->contentNodes($selector, $namespaces)];
+        }
+        foreach ($pending as [$handler, $nodes]) {
+            foreach ($nodes as $node) {
+                $handler($node);
+            }
+        }
+    }
+
+    /** @return list<DOMNode> */
+    private function contentNodes(string $selector, array $namespaces): array
+    {
+        if (defined('PHC_VERSION') || str_contains(strtolower(PHP_VERSION), 'phc')) {
+            return $this->phcContentNodes($selector, $namespaces);
+        }
+
+        $xpath = new DOMXPath($this->doc);
+        foreach ($namespaces as $prefix => $uri) {
+            $xpath->registerNamespace($prefix, $uri);
+        }
+        $result = @$xpath->evaluate($selector, null, false);
+        if (!$result instanceof DOMNodeList) {
+            throw new DomDocException('Expected an XPath node selection.', 'DOMDOC_XPATH_ERROR');
+        }
+        return iterator_to_array($result);
+    }
+
+    /** PHC XPath returns copies. Resolve matches against the live aggregate by document order. */
+    private function phcContentNodes(string $selector, array $namespaces): array
+    {
+        $locations = $this->evaluateXpath(
+            'string-join(for $n in (' . $selector . ') return '
+            . 'if ($n instance of document-node()) then "doc" else '
+            . 'let $owner := if ($n instance of element()) then $n else $n/parent::* '
+            . 'return concat(count($owner/preceding::* | $owner/ancestor::*), "/", '
+            . 'if ($n instance of element()) then "" '
+            . 'else if ($n instance of attribute()) then concat("@", name($n)) '
+            . 'else string(count($n/preceding-sibling::node()))), "|")',
+            null,
+            $namespaces
+        );
+        if (!is_string($locations)) {
+            throw new DomDocException('Expected an XPath node selection.', 'DOMDOC_XPATH_ERROR');
+        }
+        if ($locations === '') {
+            return [];
+        }
+
+        $elements = [];
+        $this->collectContentElements($this->ndRoot, $elements);
+        $matches = [];
+        foreach (explode('|', $locations) as $location) {
+            if ($location === 'doc') {
+                $matches[] = $this->doc;
+                continue;
+            }
+            [$position, $part] = explode('/', $location, 2);
+            $node = $elements[(int) $position] ?? null;
+            if (!$node instanceof DOMNode) {
+                throw new DomDocException('Cannot resolve XPath owner.', 'DOMDOC_XPATH_ERROR');
+            }
+            if (str_starts_with($part, '@')) {
+                $node = $node->attributes->getNamedItem(substr($part, 1));
+            } elseif ($part !== '') {
+                // PHC can store leaf text on the element without a DOMText child.
+                $node = $part === '0' && $node->childNodes->length === 0
+                    ? $this->doc->createTextNode($node->textContent)
+                    : $node->childNodes->item((int) $part);
+            }
+            if (!$node instanceof DOMNode) {
+                throw new DomDocException('Cannot resolve XPath match.', 'DOMDOC_XPATH_ERROR');
+            }
+            $matches[] = $node;
+        }
+        return $matches;
+    }
+
+    /** @param list<DOMNode> $elements */
+    private function collectContentElements(DOMNode $node, array &$elements): void
+    {
+        if ($node->nodeType === 1) {
+            $elements[] = $node;
+            for ($i = 0; $i < $node->childNodes->length; $i++) {
+                $this->collectContentElements($node->childNodes->item($i), $elements);
+            }
+        }
     }
 
     /**
