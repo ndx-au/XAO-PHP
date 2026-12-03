@@ -83,3 +83,9 @@ Xao is being modernized as a **PHC-native reference application** for the Rust-b
 ## Attribution
 
 The bundled dotProgress specification and optional agent integration come from upstream revision `64c6d08`. Its MIT notice covers those materials. [Progress specification](.progress/README.md) · [Upstream](https://github.com/ndx-au/dotProgress) · [License](.progress/LICENSE)
+
+## Caching rendered content
+
+Use `Xao\Cache\PageCache::forApp($appRoot)->remember($key, $render)` around an expensive XML assembly or HTML transformation. The callback returns a string on a miss. Include the representation, theme and other inputs that affect the output in the key. Cache public, successful renders after route and access checks.
+
+The default TTL is 60 seconds. Set `XAO_CACHE_TTL=0` to bypass reads and writes. Provide a writable app-private directory with `XAO_CACHE_DIR` or create `var/cache` under the app root. Allow the directory and environment variables in the PHC sandbox. Entries are scoped to the deployed entry point path. Immutable release directories therefore start cold. For separate pipeline stages, use distinct keys or use `get()` and `put()` directly.
