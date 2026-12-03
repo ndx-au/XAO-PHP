@@ -4,7 +4,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 **Project:** Xao (XML Application Objects, pronounced "Zow") — a zero-dependency, XML/XSLT 3.0 application framework in modern PHP 8 (`DOMDocument`, `DOMXPath`, `PDO`, `curl_exec`), built to run natively on the Rust-based [PHC](../PHC/) application server (`phc serve`, isolate and worker modes) as a reference PHP application. Homepage: [xao.ndx.au](https://xao.ndx.au) · Repository: [ndx-au/Xao](https://github.com/ndx-au/Xao) · Target release: **`v1.0.0`**.
 
-**Direction & audit traceability:** Informed by [docs/overhaul-audit.md](docs/overhaul-audit.md) (`7e6daa7`, verdict: `Pivot / Narrow Scope`). Preserves Xao's core XML Application Object (`AppDoc` → `DomDoc` → `DbToXml`) and server-side XSLT 3.0 presentation layer via a pluggable `Transformer` driver (`PhcNativeXsltDriver` backed by PHC's default-on `xsl3` pure-Rust `xee-xslt` extension as the primary zero-sidecar path; `SaxonHttpDriver` for distributed/topological HTTP XSLT strategies; `ClientSideXslDriver` as fallback), plus Markdown content aggregation via PHC's default-on `markdown-xml` (`comrak` CommonMark XML 1.0) extension.
+**Direction & audit traceability:** Informed by the overhaul audit (`docs/overhaul-audit.md` at historical commit `7e6daa7`, verdict: `Pivot / Narrow Scope`). Preserves Xao's core XML Application Object (`AppDoc` → `DomDoc` → `DbToXml`) and server-side XSLT 3.0 presentation layer via a pluggable `Transformer` driver (`PhcNativeXsltDriver` backed by PHC's default-on `xsl3` pure-Rust `xee-xslt` extension as the primary zero-sidecar path; `SaxonHttpDriver` for distributed/topological HTTP XSLT strategies; `ClientSideXslDriver` as fallback), plus Markdown content aggregation via PHC's default-on `markdown-xml` (`comrak` CommonMark XML 1.0) extension. Living documentation now resides in [xao-example-apps/XaoDocs](https://github.com/ndx-au/xao-example-apps/tree/main/XaoDocs) (explained in [docs/README.md](docs/README.md)).
 
 **Hard invariants (non-negotiable across all phases):**
 - **PHC-first runtime:** Every framework class, test, and reference app entrypoint must pass `phc check` with zero unavailable symbols and execute cleanly under `phc run` / `phc serve` (both `isolate` and `worker` modes).
@@ -23,7 +23,7 @@ Plan **what** to build and **done when**. Record session history in [.progress/]
 
 ### `P00` — Repository modernization, `phc.toml` bootstrap & test harness *(Completed)*
 - **Dependencies:** None.
-- **Entry conditions:** `ndx-dev` normalization and [docs/overhaul-audit.md](docs/overhaul-audit.md) complete.
+- **Entry conditions:** `ndx-dev` normalization and overhaul audit (`7e6daa7`) complete.
 - **Scope:**
   - Establish modern PSR-4 directory layout (`src/`, `public/`, `tests/`, `tools/xslt-sidecar/`) with a zero-dependency autoloader (`src/autoload.php`) compatible with PHC `[worker] bootstrap`.
   - Add `phc.toml` configured for `phc serve` (`isolate` and `worker` modes, explicit `sandbox` defaults, `document_root = "public"`, `front_controller = "index.php"`).

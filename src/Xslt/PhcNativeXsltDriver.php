@@ -167,8 +167,10 @@ class PhcNativeXsltDriver implements XsltDriverInterface
 
         $prevUseErrors = libxml_use_internal_errors(true);
         libxml_clear_errors();
+        $prevCwd = getcwd();
 
         try {
+            @chdir(dirname($resolvedStylesheet));
             $processor = new XSLTProcessor();
 
             $imported = @$processor->importStylesheet($xslDoc);
@@ -233,6 +235,9 @@ class PhcNativeXsltDriver implements XsltDriverInterface
                 $e
             );
         } finally {
+            if (is_string($prevCwd) && $prevCwd !== '') {
+                @chdir($prevCwd);
+            }
             libxml_clear_errors();
             libxml_use_internal_errors($prevUseErrors);
         }

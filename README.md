@@ -55,11 +55,10 @@ Xao is being modernized as a **PHC-native reference application** for the Rust-b
 
 ## Documentation & Development Workflow
 
-- [docs/api/README.md](docs/api/README.md) — Concise Markdown API reference for the PHP 8 `Xao\` framework and reference app.
-- [docs/phc-compatibility.md](docs/phc-compatibility.md) — PHC runtime compatibility findings, edge cases, and workarounds (`P00`–`P05`).
+- [docs/README.md](docs/README.md) — How Xao dogfoods itself: 100% Markdown documentation served by **XaoDocs** across five structural & accessibility XSLT 3.0 themes.
+- [XaoDocs Example App & Docs](https://github.com/ndx-au/xao-example-apps/tree/main/XaoDocs) — Flat-file Markdown + XSLT 3.0 CMS (`../xao-example-apps/XaoDocs/content/`).
+- [xao.ndx.au](https://xao.ndx.au) — Project homepage.
 - [../PHC/docs/manual/04-extensions.md](../PHC/docs/manual/04-extensions.md) — PHC built-in and default-on extensions manual (`xsl3`, `markdown-xml`, `xee-xpath`/`xot`).
-- [docs/decisions/0001-phc-xee-xslt-extension.md](docs/decisions/0001-phc-xee-xslt-extension.md) — ADR for incorporating pure-Rust `xee-xslt` into PHC's `phc-ext` crate (Implemented).
-- [docs/overhaul-audit.md](docs/overhaul-audit.md) — Technical and competitive viability audit informing the PHC-native direction.
 - [AGENTS.md](AGENTS.md) — Authoritative delivery workflow, verification standards, and conventions.
 - [ROADMAP.md](ROADMAP.md) — Milestones (`M0`–`M3`), phases (`P00`–`P06`), targeting `v1.0.0`.
 - [.progress/README.md](.progress/README.md) — Append-only session progress log (`dotProgress`).
